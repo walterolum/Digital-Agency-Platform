@@ -1,0 +1,353 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuthStore } from '../../store/auth-store';
+import { userApi, productApi, orderApi, subscriptionApi, adminApi } from '../../api/client';
+import {
+  Sparkles, Box, ShoppingCart, CreditCard, TrendingUp, ArrowRight,
+  Clock, Star, FileText, Plus, BarChart2, PieChart, Activity, DollarSign,
+  Users, Globe, Shield, Bell, RefreshCw, Loader2,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+
+interface StatCard {
+  label: string;
+  value: number | string;
+  icon: any;
+  color: string;
+  link: string;
+  trend?: { value: number; label: string };
+}
+
+export function DashboardPage() {
+  const { user } = useAuthStore();
+  const [stats, setStats] = useState({
+    products: 0,
+    orders: 0,
+    revenue: 0,
+    exports: 12,
+    aiCredits: 0,
+    conversionRate: 0,
+    avgOrderValue: 0,
+  });
+  const [recentProducts, setRecentProducts] = useState<any[]>([]);
+  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  const [subscription, setSubscription] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [revenueChartData, setRevenueChartData] = useState<number[]>([]);
+  const [ordersChartData, setOrdersChartData] = useState<number[]>([]);
+  const [categoryDistribution, setCategoryDistribution] = useState<{name: string; value: number}[]>([]);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const fetchData = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
+    try {
+      const [
+        productsRes,
+        ordersRes,
+        subRes,
+        revenueRes,
+        categoryRes,
+        notifRes,
+      ] = await Promise.all([
+        productApi.getAll({ limit: 5 }),
+        orderApi.getAll({ limit: 5 }),
+        subscriptionApi.getCurrent().catch(() => null),
+        adminApi.getAnalytics().catch(() => null),
+        adminApi.getCategoryDistribution().catch(() => null),
+        userApi.getNotifications({ limit: 10, unreadOnly: false }).catch(() => null),
+      ]);
+
+      setRecentProducts(productsRes.data.data || []);
+      setStats((s) => ({
+        ...s,
+        products: productsRes.data.meta?.total || 0,
+        orders: ordersRes.data.meta?.total || 0,
+      }));
+      setRecentOrders(ordersRes.data.data || []);
+      if (subRes) setSubscription(subRes.data.data);
+
+      if (revenueRes?.data?.data) {
+        const revData = revenueRes.data.data;
+        if (revData.revenueChart) setRevenueChartData(revData.revenueChart);
+        if (revData.ordersChart) setOrdersChartData(revData.ordersChart);
+        if (revData.conversionRate !== undefined) setStats(s => ({ ...s, conversionRate: revData.conversionRate }));
+        if (revData.avgOrderValue !== undefined) setStats(s => ({ ...s, avgOrderValue: revData.avgOrderValue }));
+        if (revData.totalRevenue !== undefined) setStats(s => ({ ...s, revenue: revData.totalRevenue }));
+      }
+
+      if (categoryRes?.data?.data) {
+        setCategoryDistribution(categoryRes.data.data);
+      }
+
+      if (notifRes?.data?.data) {
+        const notifs = notifRes.data.data;
+        setNotifications(notifs);
+        setUnreadCount(notifs.filter((n: any) => !n.isRead).length);
+      }
+
+    } catch (err) {
+      // handle silently for background refresh
+    } finally {
+      if (showLoading) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData(true);
+
+    // Set up real-time refresh every 30 seconds
+    refreshIntervalRef.current = setInterval(() => fetchData(false), 30000);
+
+    return () => {
+      if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
+    };
+  }, []);
+
+  const statCards = [
+    { label: 'My Products', value: stats.products, icon: Box, color: 'from-blue-500 to-blue-600', link: '/products' },
+    { label: 'Active Orders', value: stats.orders, icon: ShoppingCart, color: 'from-emerald-500 to-emerald-600', link: '/orders' },
+    { label: 'Total Revenue', value: typeof stats.revenue === 'number' ? `$${stats.revenue.toLocaleString()}` : stats.revenue, icon: DollarSign, color: 'from-violet-500 to-violet-600', link: '/orders' },
+    { label: 'AI Credits Left', value: subscription?.tier === 'free' ? 10 : subscription?.tier === 'starter' ? 100 : subscription?.tier === 'professional' ? 500 : 2000, icon: Star, color: 'from-amber-500 to-amber-600', link: '/subscription' },
+  ];
+
+  const quickActions = [
+    { label: 'Create Product', icon: Plus, link: '/generators', color: 'bg-primary-500 hover:bg-primary-600' },
+    { label: 'View Analytics', icon: BarChart2, link: '/admin/analytics', color: 'bg-emerald-500 hover:bg-emerald-600' },
+    { label: 'Manage Orders', icon: ShoppingCart, link: '/orders', color: 'bg-violet-500 hover:bg-violet-600' },
+    { label: 'Subscription', icon: CreditCard, link: '/subscription', color: 'bg-amber-500 hover:bg-amber-600' },
+  ];
+
+  // Revenue chart rendering
+  const revenueChart = revenueChartData.length > 0
+    ? revenueChartData.map((value, index) => (
+        <div key={index} className="flex-1 flex flex-col items-center">
+          <div
+            className="w-full bg-gradient-to-t from-primary-500 to-primary-400 rounded-t transition-all duration-300 hover:from-primary-400 hover:to-primary-300"
+            style={{ height: `${Math.max(5, (value / Math.max(...revenueChartData)) * 100)}%`, minHeight: '20px' }}
+          />
+          <span className="text-xs text-surface-400 mt-2">{index % 5 === 0 ? `Day ${index + 1}` : ''}</span>
+        </div>
+      ))
+    : Array.from({ length: 30 }).map((_, i) => (
+        <div key={i} className="flex-1 flex flex-col items-center">
+          <div className="w-full bg-surface-200 dark:bg-surface-700 rounded-t" style={{ height: `${Math.random() * 80 + 10}%`, minHeight: '20px' }}></div>
+          <span className="text-xs text-surface-400 mt-2">{i % 5 === 0 ? `Day ${i + 1}` : ''}</span>
+        </div>
+      ));
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      {/* Header with Real-time indicator */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold font-display">Welcome back, {user?.firstName}</h1>
+          <p className="text-surface-500 mt-1">Here's what's happening with your projects today.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => fetchData(true)}
+            disabled={loading}
+            className="btn-secondary btn-sm flex items-center gap-2"
+          >
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+            Refresh
+          </button>
+          <Link to="/generators" className="btn-primary">
+            <Plus size={18} /> New Project
+          </Link>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {statCards.map((card) => (
+          <Link key={card.label} to={card.link} className="card-hover p-5">
+            <div className="flex items-center justify-between">
+              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center`}>
+                <card.icon className="text-white" size={22} />
+              </div>
+              <ArrowRight size={18} className="text-surface-300" />
+            </div>
+            <p className="text-2xl font-bold mt-4">{card.value}</p>
+            <p className="text-sm text-surface-500">{card.label}</p>
+          </Link>
+        ))}
+      </div>
+
+      {/* Charts and Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Revenue Chart */}
+        <div className="lg:col-span-2 card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Activity size={18} className="text-primary-500" /> Revenue Overview
+            </h2>
+            <select className="input input-sm w-auto" defaultValue="30d">
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+            </select>
+          </div>
+          <div className="h-64 flex items-end justify-around px-2">
+            {revenueChart}
+          </div>
+        </div>
+
+        {/* Category Distribution */}
+        <div className="card p-6">
+          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+            <PieChart size={18} className="text-primary-500" /> Category Distribution
+          </h2>
+          {categoryDistribution.length > 0 ? (
+            <div className="space-y-3">
+              {categoryDistribution.map((cat) => (
+                <div key={cat.name} className="flex items-center justify-between">
+                  <span className="text-sm font-medium capitalize">{cat.name}</span>
+                  <div className="flex items-center gap-2 w-3/4">
+                    <div className="flex-1 h-2 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary-500 rounded-full transition-all duration-500"
+                        style={{ width: `${cat.value}%` }}
+                      />
+                    </div>
+                    <span className="text-sm text-surface-500 w-12 text-right">{cat.value}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 text-surface-400">
+              <PieChart size={40} className="mx-auto mb-3 opacity-50" />
+              <p className="font-medium">No category data yet</p>
+              <p className="text-sm mt-1">Create products to see distribution</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Recent Activity & Notifications */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Products */}
+        <div className="card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <FileText size={18} className="text-primary-500" /> Recent Products
+            </h2>
+            <Link to="/products" className="text-sm text-primary-600 hover:text-primary-700 font-medium">View all</Link>
+          </div>
+          {recentProducts.length === 0 ? (
+            <div className="text-center py-12 text-surface-400">
+              <Box size={40} className="mx-auto mb-3 opacity-50" />
+              <p className="font-medium">No products yet</p>
+              <p className="text-sm mt-1">Create your first digital asset</p>
+              <Link to="/generators" className="btn-primary mt-4 inline-flex">Get Started</Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentProducts.map((product: any) => (
+                <Link key={product.id} to={`/generators/${product.generatorKey}?productId=${product.id}`} className="flex items-center justify-between p-3 rounded-xl hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-surface-100 dark:bg-surface-700 rounded-lg flex items-center justify-center">
+                      <FileText size={18} className="text-surface-500" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{product.name}</p>
+                      <p className="text-xs text-surface-400 capitalize">{product.generatorKey} · v{product.version}</p>
+                    </div>
+                  </div>
+                  <Clock size={14} className="text-surface-400" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+        {/* Recent Orders */}
+        <div className="card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <ShoppingCart size={18} className="text-emerald-500" /> Recent Orders
+            </h2>
+            <Link to="/orders" className="text-sm text-primary-600 hover:text-primary-700 font-medium">View all</Link>
+          </div>
+          {recentOrders.length === 0 ? (
+            <div className="text-center py-12 text-surface-400">
+              <ShoppingCart size={40} className="mx-auto mb-3 opacity-50" />
+              <p className="font-medium">No orders yet</p>
+              <p className="text-sm mt-1">Orders will appear here</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentOrders.map((order: any) => (
+                <div key={order.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center">
+                      <ShoppingCart size={18} className="text-emerald-500" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{order.orderNumber}</p>
+                      <p className="text-xs text-surface-400">${order.total.toLocaleString()}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2 py-1 text-xs rounded-full ${order.status === 'completed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}`}>
+                      {order.status}
+                    </span>
+                    <Clock size={12} className="text-surface-400" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+        {/* Notifications Panel */}
+        <div className="lg:col-span-2 card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Bell size={18} className="text-primary-500" /> Notifications
+            </h2>
+            {unreadCount > 0 && (
+              <span className="badge bg-primary-500 text-primary-foreground">{unreadCount}</span>
+            )}
+          </div>
+          {notifications.length === 0 ? (
+            <div className="text-center py-12 text-surface-400">
+              <Bell size={40} className="mx-auto mb-3 opacity-50" />
+              <p className="font-medium">No notifications</p>
+              <p className="text-sm mt-1">You're all caught up!</p>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-y-auto">
+              {notifications.slice(0, 10).map((notif: any) => (
+                <div key={notif.id} className={`p-3 rounded-xl transition-colors ${!notif.isRead ? 'bg-primary-50 dark:bg-primary-900/20' : 'hover:bg-surface-50 dark:hover:bg-surface-800'}`}>
+                  <div className="flex items-start gap-3">
+                    <div className={`w-2 h-2 rounded-full mt-2 ${!notif.isRead ? 'bg-primary-500' : 'bg-surface-300'}`} />
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm ${!notif.isRead ? 'font-medium' : ''}`}>{notif.title}</p>
+                      <p className="text-xs text-surface-500 mt-1 line-clamp-1">{notif.message}</p>
+                      <p className="text-xs text-surface-400 mt-1">{new Date(notif.createdAt).toLocaleString()}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="card p-6">
+        <h2 className="text-lg font-semibold mb-4">Quick Actions</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {quickActions.map((action) => (
+            <Link key={action.label} to={action.link} className={`btn-secondary flex flex-col items-center gap-2 p-4 ${action.color}`}>
+              <action.icon size={24} className="text-white" />
+              <span className="text-sm font-medium text-white">{action.label}</span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

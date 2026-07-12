@@ -1,0 +1,383 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  customer
+  freelancer
+  designer
+  sales_agent
+  team_manager
+  organization
+  admin
+  super_admin
+}
+
+enum AccountStatus {
+  active
+  inactive
+  suspended
+  banned
+  pending_verification
+}
+
+enum OrderStatus {
+  pending
+  processing
+  completed
+  failed
+  refunded
+  cancelled
+  partially_refunded
+}
+
+enum PaymentMethod {
+  stripe
+  mobile_money
+  paypal
+  bank_transfer
+}
+
+enum PaymentStatus {
+  pending
+  successful
+  failed
+  refunded
+}
+
+enum SubscriptionStatus {
+  active
+  canceled
+  past_due
+  expired
+  trialing
+}
+
+enum PlanTier {
+  free
+  starter
+  professional
+  business
+  enterprise
+}
+
+enum BillingCycle {
+  monthly
+  yearly
+  lifetime
+}
+
+enum NotificationType {
+  order_confirmed
+  payment_received
+  subscription_expiring
+  generator_exported
+  new_message
+  referral_bonus
+  account_update
+  security_alert
+  system_announcement
+  admin_alert
+}
+
+enum GeneratorStatus {
+  active
+  draft
+  deprecated
+}
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  passwordHash    String
+  firstName       String
+  lastName        String
+  displayName     String?
+  avatarUrl       String?
+  phone           String?
+  role            UserRole  @default(customer)
+  status          AccountStatus @default(pending_verification)
+  isEmailVerified Boolean   @default(false)
+  isPhoneVerified Boolean   @default(false)
+  mfaEnabled      Boolean   @default(false)
+  mfaSecret       String?
+  organizationId  String?
+  referralCode    String    @unique
+  referredBy      String?
+  metadata        Json      @default("{}")
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  subscription     Subscription?
+  orders           Order[]
+  products         GeneratedProduct[]
+  templates        UserTemplate[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+  refreshTokens    RefreshToken[]
+  referrals        User[]        @relation("ReferralRelation")
+  referredByUser   User?         @relation("ReferralRelation", fields: [referredBy], references: [referralCode])
+
+  @@index([email])
+  @@index([referralCode])
+  @@index([role, status])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Subscription {
+  id                   String             @id @default(uuid())
+  userId               String             @unique
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId               String
+  tier                 PlanTier
+  billingCycle         BillingCycle
+  status               SubscriptionStatus @default(trialing)
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean            @default(false)
+  stripeSubscriptionId String?
+  trialEndsAt          DateTime?
+  startedAt            DateTime           @default(now())
+  canceledAt           DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model GeneratedProduct {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generatorKey  String
+  name          String
+  designState   Json
+  thumbnailUrl  String?
+  version       Int      @default(1)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+  @@index([generatorKey])
+  @@index([userId, generatorKey])
+}
+
+model UserTemplate {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generatorKey  String
+  name          String
+  description   String   @default("")
+  style         String   @default("modern")
+  designState   Json
+  thumbnailUrl  String?
+  isAiGenerated Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+  @@index([generatorKey])
+  @@index([userId, isAiGenerated])
+}
+
+model Order {
+  id             String        @id @default(uuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  orderNumber    String        @unique
+  items          Json
+  subtotal       Decimal       @default(0)
+  discount       Decimal       @default(0)
+  tax            Decimal       @default(0)
+  total          Decimal       @default(0)
+  currency       String        @default("USD")
+  status         OrderStatus   @default(pending)
+  paymentMethod  PaymentMethod?
+  paymentStatus  PaymentStatus @default(pending)
+  couponId       String?
+  couponCode     String?
+  billingAddress Json?
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  payment        Payment?
+
+  @@index([userId])
+  @@index([orderNumber])
+  @@index([status])
+  @@index([userId, status])
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  orderId         String        @unique
+  order           Order         @relation(fields: [orderId], references: [id])
+  amount          Decimal
+  currency        String        @default("USD")
+  method          PaymentMethod
+  status          PaymentStatus @default(pending)
+  stripePaymentId String?
+  mobileMoneyRef  String?
+  metadata        Json          @default("{}")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model Coupon {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  type      String
+  value     Decimal
+  minPurchase Decimal?
+  maxUses   Int?
+  usedCount Int      @default(0)
+  startsAt  DateTime
+  expiresAt DateTime
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([code])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  channel   String
+  data      Json?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entity     String
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model AiJob {
+  id           String     @id @default(uuid())
+  userId       String?
+  type         String
+  status       String     @default("queued")
+  payload      Json       @default("{}")
+  result       Json?
+  error        String?
+  progress     Int        @default(0)
+  priority     Int        @default(1)
+  maxRetries   Int        @default(3)
+  retryCount   Int        @default(0)
+  scheduledAt  DateTime?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  failedAt     DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model AiPrompt {
+  id                String   @id @default(uuid())
+  key               String
+  version           Int      @default(1)
+  name              String
+  description       String   @default("")
+  systemPrompt      String
+  userPromptTemplate String
+  variables         Json     @default("[]")
+  model             String?
+  temperature       Float?
+  maxTokens         Int?
+  isActive          Boolean  @default(true)
+  createdBy         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([key, version])
+  @@index([key])
+  @@index([isActive])
+}
+
+model AiUsage {
+  id           String   @id @default(uuid())
+  userId       String?
+  feature      String
+  provider     String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  totalTokens  Int      @default(0)
+  cost         Float    @default(0)
+  latency      Int      @default(0)
+  cached       Boolean  @default(false)
+  success      Boolean  @default(true)
+  errorType    String?
+  jobId        String?
+  generatorKey String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([feature])
+  @@index([provider])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  group     String   @default("general")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([key])
+  @@index([group])
+}

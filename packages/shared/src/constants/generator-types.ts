@@ -1,0 +1,33 @@
+export const GENERATORS = [
+  { key: 'business-card', name: 'Business Card', category: 'business', order: 1, isPremium: false },
+  { key: 'cv-resume', name: 'CV / Resume', category: 'personal', order: 2, isPremium: false },
+  { key: 'cover-letter', name: 'Cover Letter', category: 'personal', order: 3, isPremium: false },
+  { key: 'company-profile', name: 'Company Profile', category: 'business', order: 4, isPremium: true },
+  { key: 'invoice', name: 'Invoice', category: 'business', order: 5, isPremium: false },
+  { key: 'receipt', name: 'Receipt', category: 'business', order: 6, isPremium: false },
+  { key: 'quotation', name: 'Quotation', category: 'business', order: 7, isPremium: false },
+  { key: 'certificate', name: 'Certificate', category: 'education', order: 8, isPremium: false },
+  { key: 'letterhead', name: 'Letterhead', category: 'business', order: 9, isPremium: false },
+  { key: 'flyer', name: 'Flyer', category: 'marketing', order: 10, isPremium: true },
+  { key: 'poster', name: 'Poster', category: 'marketing', order: 11, isPremium: true },
+  { key: 'banner', name: 'Banner', category: 'marketing', order: 12, isPremium: false },
+  { key: 'brochure', name: 'Brochure', category: 'marketing', order: 13, isPremium: true },
+  { key: 'menu', name: 'Menu', category: 'business', order: 14, isPremium: false },
+  { key: 'logo', name: 'Logo', category: 'branding', order: 15, isPremium: true },
+  { key: 'brand-kit', name: 'Brand Identity Kit', category: 'branding', order: 16, isPremium: true },
+  { key: 'social-post', name: 'Social Media Post', category: 'social_media', order: 17, isPremium: false },
+  { key: 'social-banner', name: 'Social Media Banner', category: 'social_media', order: 18, isPremium: false },
+  { key: 'presentation', name: 'Presentation', category: 'business', order: 19, isPremium: true },
+  { key: 'portfolio', name: 'Portfolio', category: 'personal', order: 20, isPremium: true },
+  { key: 'landing-page', name: 'Landing Page', category: 'web', order: 21, isPremium: true },
+  { key: 'website', name: 'Small Business Website', category: 'web', order: 22, isPremium: true },
+  { key: 'event-invitation', name: 'Event Invitation', category: 'event', order: 23, isPremium: false },
+  { key: 'id-card', name: 'ID Card', category: 'identity', order: 24, isPremium: false },
+  { key: 'qr-code', name: 'QR Code', category: 'business', order: 25, isPremium: false },
+  { key: 'email-signature', name: 'Email Signature', category: 'business', order: 26, isPremium: false },
+  { key: 'business-proposal', name: 'Business Proposal', category: 'proposal', order: 27, isPremium: true },
+  { key: 'report', name: 'Report', category: 'business', order: 28, isPremium: true },
+] as const;
+
+export type GeneratorKey = (typeof GENERATORS)[number]['key'];
+export const GENERATOR_KEYS = GENERATORS.map((g) => g.key);

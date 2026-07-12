@@ -1,0 +1,93 @@
+import { IGeneratorDefinition, GeneratorCategory, GeneratorStatus, ExportFormat } from '@digital-agency/shared';
+
+export const LogoTemplate: IGeneratorDefinition = {
+  id: 'gen-logo',
+  key: 'logo',
+  name: 'Logo',
+  description: 'Create professional logos with AI-powered design assistance',
+  category: GeneratorCategory.BRANDING,
+  icon: 'star',
+  thumbnailUrl: '/thumbnails/logo.png',
+  status: GeneratorStatus.ACTIVE,
+  version: '1.0.0',
+  order: 16,
+  isPremium: true,
+  config: {
+    canvasWidth: 1000,
+    canvasHeight: 1000,
+    backgroundColor: '#ffffff',
+    defaultTheme: 'minimal',
+    themes: [
+      { id: 'minimal', name: 'Minimal', primaryColor: '#111827', secondaryColor: '#6b7280', accentColor: '#374151', backgroundColor: '#ffffff', textColor: '#111827', fontFamily: 'Inter', isDark: false },
+      { id: 'modern', name: 'Modern', primaryColor: '#3b82f6', secondaryColor: '#64748b', accentColor: '#10b981', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Poppins', isDark: false },
+      { id: 'creative', name: 'Creative', primaryColor: '#6c3eb8', secondaryColor: '#ff6b6b', accentColor: '#ffe66d', backgroundColor: '#fef3c7', textColor: '#2d3436', fontFamily: 'DM Sans', isDark: false },
+      { id: 'corporate', name: 'Corporate', primaryColor: '#1e3a5f', secondaryColor: '#4a90d9', accentColor: '#c9a84c', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Playfair Display', isDark: false },
+    ],
+    sections: [
+      { id: 'text', type: 'text', label: 'Text Elements', fields: [
+        { id: 'companyName', type: 'text', label: 'Company Name', required: true },
+        { id: 'tagline', type: 'text', label: 'Tagline', required: false },
+        { id: 'fontFamily', type: 'font', label: 'Font Family', required: true },
+        { id: 'fontWeight', type: 'select', label: 'Font Weight', required: true, options: [
+          { label: 'Regular', value: 'regular' },
+          { label: 'Medium', value: 'medium' },
+          { label: 'Semi-bold', value: 'semi-bold' },
+          { label: 'Bold', value: 'bold' },
+        ] },
+        { id: 'letterSpacing', type: 'number', label: 'Letter Spacing', required: false, defaultValue: 0 },
+        { id: 'textColor', type: 'color', label: 'Text Color', required: true },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'icon', type: 'icon', label: 'Icon/Symbol', fields: [
+        { id: 'iconType', type: 'select', label: 'Icon Type', required: true, options: [
+          { label: 'Abstract', value: 'abstract' },
+          { label: 'Lettermark', value: 'lettermark' },
+          { label: 'Mascot', value: 'mascot' },
+          { label: 'Emblem', value: 'emblem' },
+          { label: 'Custom', value: 'custom' },
+        ] },
+        { id: 'iconStyle', type: 'select', label: 'Style', required: false, options: [
+          { label: 'Line Art', value: 'line' },
+          { label: 'Filled', value: 'filled' },
+          { label: 'Gradient', value: 'gradient' },
+          { label: '3D', value: '3d' },
+        ] },
+        { id: 'iconColor', type: 'color', label: 'Icon Color', required: true },
+        { id: 'customIcon', type: 'image', label: 'Custom Icon Upload', required: false },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'layout', type: 'layout', label: 'Layout', fields: [
+        { id: 'layoutType', type: 'select', label: 'Layout', required: true, options: [
+          { label: 'Horizontal', value: 'horizontal' },
+          { label: 'Vertical', value: 'vertical' },
+          { label: 'Stacked', value: 'stacked' },
+          { label: 'Icon Only', value: 'icon-only' },
+        ] },
+        { id: 'alignment', type: 'select', label: 'Alignment', required: false, options: [
+          { label: 'Left', value: 'left' },
+          { label: 'Center', value: 'center' },
+          { label: 'Right', value: 'right' },
+        ] },
+        { id: 'spacing', type: 'number', label: 'Icon-Text Spacing', required: false, defaultValue: 20 },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'variations', type: 'variations', label: 'Variations', fields: [
+        { id: 'primaryColor', type: 'color', label: 'Primary Color', required: true },
+        { id: 'secondaryColor', type: 'color', label: 'Secondary Color', required: false },
+        { id: 'backgroundColor', type: 'color', label: 'Background Color', required: false },
+        { id: 'monochromeVersion', type: 'boolean', label: 'Include Monochrome', required: false, defaultValue: true },
+        { id: 'reversedVersion', type: 'boolean', label: 'Include Reversed', required: false, defaultValue: true },
+      ], isRequired: true, isRepeatable: false },
+    ],
+    fonts: [
+      { family: 'Inter', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Poppins', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Montserrat', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Playfair Display', variants: ['regular', 'semi-bold', 'bold'], category: 'serif' },
+      { family: 'Merriweather', variants: ['regular', 'bold'], category: 'serif' },
+      { family: 'DM Sans', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+      { family: 'Space Grotesk', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Plus Jakarta Sans', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+    ],
+    exportFormats: [ExportFormat.PNG, ExportFormat.JPG, ExportFormat.SVG, ExportFormat.PDF],
+    maxPages: 1,
+    allowCustomSize: true,
+  },
+};

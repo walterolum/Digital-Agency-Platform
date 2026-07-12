@@ -1,0 +1,60 @@
+import { IGeneratorDefinition, GeneratorCategory, GeneratorStatus, ExportFormat } from '@digital-agency/shared';
+
+export const CoverLetterTemplate: IGeneratorDefinition = {
+  id: 'gen-cover-letter',
+  key: 'cover-letter',
+  name: 'Cover Letter',
+  description: 'Create professional cover letters tailored to job applications',
+  category: GeneratorCategory.PERSONAL,
+  icon: 'file-text',
+  thumbnailUrl: '/thumbnails/cover-letter.png',
+  status: GeneratorStatus.ACTIVE,
+  version: '1.0.0',
+  order: 3,
+  isPremium: false,
+  config: {
+    canvasWidth: 800,
+    canvasHeight: 1100,
+    backgroundColor: '#ffffff',
+    defaultTheme: 'professional',
+    themes: [
+      { id: 'professional', name: 'Professional', primaryColor: '#1e3a5f', secondaryColor: '#4a90d9', accentColor: '#10b981', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Inter', isDark: false },
+      { id: 'modern', name: 'Modern', primaryColor: '#3b82f6', secondaryColor: '#64748b', accentColor: '#10b981', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Poppins', isDark: false },
+      { id: 'creative', name: 'Creative', primaryColor: '#6c3eb8', secondaryColor: '#ff6b6b', accentColor: '#ffe66d', backgroundColor: '#ffffff', textColor: '#2d3436', fontFamily: 'DM Sans', isDark: false },
+    ],
+    sections: [
+      { id: 'header', type: 'header', label: 'Header', fields: [
+        { id: 'applicantName', type: 'text', label: 'Your Name', required: true },
+        { id: 'applicantTitle', type: 'text', label: 'Professional Title', required: true },
+        { id: 'applicantEmail', type: 'text', label: 'Email', required: true },
+        { id: 'applicantPhone', type: 'text', label: 'Phone', required: true },
+        { id: 'applicantLinkedIn', type: 'text', label: 'LinkedIn URL', required: false },
+        { id: 'date', type: 'date', label: 'Date', required: true },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'recipient', type: 'recipient', label: 'Recipient', fields: [
+        { id: 'recipientName', type: 'text', label: 'Recipient Name', required: true },
+        { id: 'recipientTitle', type: 'text', label: 'Recipient Title', required: false },
+        { id: 'companyName', type: 'text', label: 'Company Name', required: true },
+        { id: 'companyAddress', type: 'textarea', label: 'Company Address', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'body', type: 'body', label: 'Letter Body', fields: [
+        { id: 'salutation', type: 'text', label: 'Salutation', required: true, defaultValue: 'Dear Hiring Manager,' },
+        { id: 'opening', type: 'textarea', label: 'Opening Paragraph', required: true },
+        { id: 'experience', type: 'textarea', label: 'Experience & Skills', required: true },
+        { id: 'achievement', type: 'textarea', label: 'Key Achievement', required: false },
+        { id: 'closing', type: 'textarea', label: 'Closing Paragraph', required: true },
+        { id: 'signOff', type: 'text', label: 'Sign Off', required: true, defaultValue: 'Sincerely,' },
+      ], isRequired: true, isRepeatable: false },
+    ],
+    fonts: [
+      { family: 'Inter', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Poppins', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Playfair Display', variants: ['regular', 'semi-bold', 'bold'], category: 'serif' },
+      { family: 'DM Sans', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+      { family: 'Lora', variants: ['regular', 'bold'], category: 'serif' },
+    ],
+    exportFormats: [ExportFormat.PDF, ExportFormat.PNG, ExportFormat.JPG, ExportFormat.SVG, ExportFormat.DOCX],
+    maxPages: 2,
+    allowCustomSize: false,
+  },
+};

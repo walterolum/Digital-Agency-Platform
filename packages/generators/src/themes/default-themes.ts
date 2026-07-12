@@ -1,0 +1,58 @@
+export const DEFAULT_THEMES = {
+  light: {
+    primary: '#3b82f6',
+    secondary: '#64748b',
+    accent: '#10b981',
+    background: '#ffffff',
+    text: '#1e293b',
+    surface: '#f8fafc',
+    border: '#e2e8f0',
+  },
+  dark: {
+    primary: '#60a5fa',
+    secondary: '#94a3b8',
+    accent: '#34d399',
+    background: '#0f172a',
+    text: '#f1f5f9',
+    surface: '#1e293b',
+    border: '#334155',
+  },
+  corporate: {
+    primary: '#1e3a5f',
+    secondary: '#4a90d9',
+    accent: '#10b981',
+    background: '#ffffff',
+    text: '#2d3748',
+    surface: '#f7fafc',
+    border: '#e2e8f0',
+  },
+  creative: {
+    primary: '#6c3eb8',
+    secondary: '#ff6b6b',
+    accent: '#ffd93d',
+    background: '#ffffff',
+    text: '#2d3436',
+    surface: '#f8f9fa',
+    border: '#dee2e6',
+  },
+  luxury: {
+    primary: '#1a1a2e',
+    secondary: '#c9a84c',
+    accent: '#e8e0d5',
+    background: '#ffffff',
+    text: '#16213e',
+    surface: '#faf8f5',
+    border: '#e8e0d5',
+  },
+  minimal: {
+    primary: '#1e1e1e',
+    secondary: '#6b7280',
+    accent: '#374151',
+    background: '#ffffff',
+    text: '#111827',
+    surface: '#f3f4f6',
+    border: '#e5e7eb',
+  },
+};
+
+export const THEME_NAMES = Object.keys(DEFAULT_THEMES);

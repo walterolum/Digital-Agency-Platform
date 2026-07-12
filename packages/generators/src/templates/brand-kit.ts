@@ -1,0 +1,86 @@
+import { IGeneratorDefinition, GeneratorCategory, GeneratorStatus, ExportFormat } from '@digital-agency/shared';
+
+export const BrandKitTemplate: IGeneratorDefinition = {
+  id: 'gen-brand-kit',
+  key: 'brand-kit',
+  name: 'Brand Identity Kit',
+  description: 'Complete brand identity system with logos, colors, fonts, and guidelines',
+  category: GeneratorCategory.BRANDING,
+  icon: 'palette',
+  thumbnailUrl: '/thumbnails/brand-kit.png',
+  status: GeneratorStatus.ACTIVE,
+  version: '1.0.0',
+  order: 17,
+  isPremium: true,
+  config: {
+    canvasWidth: 1200,
+    canvasHeight: 1600,
+    backgroundColor: '#ffffff',
+    defaultTheme: 'comprehensive',
+    themes: [
+      { id: 'comprehensive', name: 'Comprehensive', primaryColor: '#1e3a5f', secondaryColor: '#4a90d9', accentColor: '#c9a84c', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Inter', isDark: false },
+      { id: 'minimal', name: 'Minimal', primaryColor: '#111827', secondaryColor: '#6b7280', accentColor: '#374151', backgroundColor: '#ffffff', textColor: '#111827', fontFamily: 'Inter', isDark: false },
+    ],
+    sections: [
+      { id: 'logo', type: 'logo', label: 'Logo System', fields: [
+        { id: 'primaryLogo', type: 'image', label: 'Primary Logo', required: true },
+        { id: 'secondaryLogo', type: 'image', label: 'Secondary Logo', required: false },
+        { id: 'iconOnly', type: 'image', label: 'Icon Only', required: false },
+        { id: 'logoVariations', type: 'array', label: 'Logo Variations', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'colors', type: 'colors', label: 'Color Palette', fields: [
+        { id: 'primaryColor', type: 'color', label: 'Primary Color', required: true },
+        { id: 'secondaryColor', type: 'color', label: 'Secondary Color', required: true },
+        { id: 'accentColor', type: 'color', label: 'Accent Color', required: false },
+        { id: 'neutralColors', type: 'array', label: 'Neutral Colors', required: false },
+        { id: 'semanticColors', type: 'array', label: 'Semantic Colors (Success, Warning, Error)', required: false },
+        { id: 'colorUsage', type: 'textarea', label: 'Color Usage Guidelines', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'typography', type: 'typography', label: 'Typography', fields: [
+        { id: 'headingFont', type: 'font', label: 'Heading Font', required: true },
+        { id: 'bodyFont', type: 'font', label: 'Body Font', required: true },
+        { id: 'monospaceFont', type: 'font', label: 'Monospace Font', required: false },
+        { id: 'fontScale', type: 'array', label: 'Font Scale (H1-H6, Body, Caption)', required: false },
+        { id: 'fontUsage', type: 'textarea', label: 'Typography Guidelines', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'imagery', type: 'imagery', label: 'Imagery Style', fields: [
+        { id: 'photoStyle', type: 'select', label: 'Photography Style', required: false, options: [
+          { label: 'Authentic/Lifestyle', value: 'lifestyle' },
+          { label: 'Clean/Minimal', value: 'minimal' },
+          { label: 'Bold/Vibrant', value: 'vibrant' },
+          { label: 'Corporate/Professional', value: 'corporate' },
+        ] },
+        { id: 'illustrationStyle', type: 'select', label: 'Illustration Style', required: false, options: [
+          { label: 'Line Art', value: 'line' },
+          { label: 'Flat Design', value: 'flat' },
+          { label: 'Isometric', value: 'isometric' },
+          { label: 'Hand Drawn', value: 'hand-drawn' },
+        ] },
+        { id: 'imageExamples', type: 'array', label: 'Example Images', required: false },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'voice', type: 'voice', label: 'Brand Voice', fields: [
+        { id: 'tone', type: 'array', label: 'Brand Tone Attributes', required: false },
+        { id: 'vocabulary', type: 'textarea', label: 'Preferred Vocabulary', required: false },
+        { id: 'avoidWords', type: 'textarea', label: 'Words to Avoid', required: false },
+        { id: 'messagingExamples', type: 'array', label: 'Messaging Examples', required: false },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'applications', type: 'applications', label: 'Applications', fields: [
+        { id: 'businessCard', type: 'image', label: 'Business Card Mockup', required: false },
+        { id: 'letterhead', type: 'image', label: 'Letterhead Mockup', required: false },
+        { id: 'socialMedia', type: 'image', label: 'Social Media Templates', required: false },
+        { id: 'merchandise', type: 'image', label: 'Merchandise Mockups', required: false },
+      ], isRequired: false, isRepeatable: false },
+    ],
+    fonts: [
+      { family: 'Inter', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Poppins', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Playfair Display', variants: ['regular', 'semi-bold', 'bold'], category: 'serif' },
+      { family: 'Merriweather', variants: ['regular', 'bold'], category: 'serif' },
+      { family: 'DM Sans', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+      { family: 'Roboto', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+    ],
+    exportFormats: [ExportFormat.PDF, ExportFormat.PNG, ExportFormat.JPG, ExportFormat.SVG],
+    maxPages: 12,
+    allowCustomSize: true,
+  },
+};

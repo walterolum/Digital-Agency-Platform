@@ -1,0 +1,72 @@
+import { IGeneratorDefinition, GeneratorCategory, GeneratorStatus, ExportFormat } from '@digital-agency/shared';
+
+export const ReceiptTemplate: IGeneratorDefinition = {
+  id: 'gen-receipt',
+  key: 'receipt',
+  name: 'Receipt',
+  description: 'Generate professional receipts for transactions and payments',
+  category: GeneratorCategory.BUSINESS,
+  icon: 'receipt',
+  thumbnailUrl: '/thumbnails/receipt.png',
+  status: GeneratorStatus.ACTIVE,
+  version: '1.0.0',
+  order: 6,
+  isPremium: false,
+  config: {
+    canvasWidth: 400,
+    canvasHeight: 600,
+    backgroundColor: '#ffffff',
+    defaultTheme: 'standard',
+    themes: [
+      { id: 'standard', name: 'Standard', primaryColor: '#1e3a5f', secondaryColor: '#4a90d9', accentColor: '#10b981', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Inter', isDark: false },
+      { id: 'modern', name: 'Modern', primaryColor: '#3b82f6', secondaryColor: '#64748b', accentColor: '#10b981', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Poppins', isDark: false },
+      { id: 'minimal', name: 'Minimal', primaryColor: '#111827', secondaryColor: '#6b7280', accentColor: '#374151', backgroundColor: '#ffffff', textColor: '#111827', fontFamily: 'Inter', isDark: false },
+    ],
+    sections: [
+      { id: 'header', type: 'header', label: 'Header', fields: [
+        { id: 'businessName', type: 'text', label: 'Business Name', required: true },
+        { id: 'businessAddress', type: 'textarea', label: 'Business Address', required: false },
+        { id: 'businessPhone', type: 'text', label: 'Phone', required: false },
+        { id: 'businessEmail', type: 'text', label: 'Email', required: false },
+        { id: 'logo', type: 'image', label: 'Logo', required: false },
+        { id: 'receiptNumber', type: 'text', label: 'Receipt Number', required: true },
+        { id: 'date', type: 'date', label: 'Date', required: true },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'customer', type: 'customer', label: 'Customer', fields: [
+        { id: 'customerName', type: 'text', label: 'Customer Name', required: true },
+        { id: 'customerEmail', type: 'text', label: 'Email', required: false },
+        { id: 'customerPhone', type: 'text', label: 'Phone', required: false },
+        { id: 'customerAddress', type: 'textarea', label: 'Address', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'items', type: 'items', label: 'Items', fields: [
+        { id: 'description', type: 'text', label: 'Description', required: true },
+        { id: 'quantity', type: 'number', label: 'Quantity', required: true, defaultValue: 1 },
+        { id: 'unitPrice', type: 'number', label: 'Unit Price', required: true },
+        { id: 'taxRate', type: 'number', label: 'Tax Rate (%)', required: false, defaultValue: 0 },
+      ], isRequired: true, isRepeatable: true, maxRepeat: 20 },
+      { id: 'totals', type: 'totals', label: 'Totals', fields: [
+        { id: 'subtotal', type: 'number', label: 'Subtotal', required: true },
+        { id: 'tax', type: 'number', label: 'Tax', required: false, defaultValue: 0 },
+        { id: 'discount', type: 'number', label: 'Discount', required: false, defaultValue: 0 },
+        { id: 'total', type: 'number', label: 'Total', required: true },
+        { id: 'paymentMethod', type: 'select', label: 'Payment Method', required: true, options: [
+          { label: 'Cash', value: 'cash' },
+          { label: 'Credit Card', value: 'credit_card' },
+          { label: 'Bank Transfer', value: 'bank_transfer' },
+          { label: 'Mobile Money', value: 'mobile_money' },
+          { label: 'Other', value: 'other' },
+        ] },
+        { id: 'notes', type: 'textarea', label: 'Notes', required: false },
+      ], isRequired: true, isRepeatable: false },
+    ],
+    fonts: [
+      { family: 'Inter', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Poppins', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Roboto', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+      { family: 'DM Sans', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+    ],
+    exportFormats: [ExportFormat.PDF, ExportFormat.PNG, ExportFormat.JPG, ExportFormat.SVG],
+    maxPages: 2,
+    allowCustomSize: false,
+  },
+};

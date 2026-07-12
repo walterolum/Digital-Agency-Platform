@@ -1,0 +1,78 @@
+import { IGeneratorDefinition, GeneratorCategory, GeneratorStatus, ExportFormat } from '@digital-agency/shared';
+
+export const WebsiteTemplate: IGeneratorDefinition = {
+  id: 'gen-website',
+  key: 'website',
+  name: 'Small Business Website',
+  description: 'Create complete multi-page websites for small businesses',
+  category: GeneratorCategory.WEB,
+  icon: 'globe',
+  thumbnailUrl: '/thumbnails/website.png',
+  status: GeneratorStatus.ACTIVE,
+  version: '1.0.0',
+  order: 23,
+  isPremium: true,
+  config: {
+    canvasWidth: 1440,
+    canvasHeight: 4000,
+    backgroundColor: '#ffffff',
+    defaultTheme: 'business',
+    themes: [
+      { id: 'business', name: 'Business', primaryColor: '#1e3a5f', secondaryColor: '#4a90d9', accentColor: '#c9a84c', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Inter', isDark: false },
+      { id: 'creative', name: 'Creative', primaryColor: '#6c3eb8', secondaryColor: '#ff6b6b', accentColor: '#ffe66d', backgroundColor: '#fef3c7', textColor: '#2d3436', fontFamily: 'DM Sans', isDark: false },
+      { id: 'minimal', name: 'Minimal', primaryColor: '#111827', secondaryColor: '#6b7280', accentColor: '#374151', backgroundColor: '#ffffff', textColor: '#111827', fontFamily: 'Inter', isDark: false },
+      { id: 'dark', name: 'Dark', primaryColor: '#60a5fa', secondaryColor: '#94a3b8', accentColor: '#34d399', backgroundColor: '#0f172a', textColor: '#f1f5f9', fontFamily: 'Space Grotesk', isDark: true },
+    ],
+    sections: [
+      { id: 'home', type: 'home', label: 'Home Page', fields: [
+        { id: 'heroHeadline', type: 'text', label: 'Hero Headline', required: true },
+        { id: 'heroSubheadline', type: 'textarea', label: 'Hero Sub-headline', required: false },
+        { id: 'heroCtaText', type: 'text', label: 'CTA Text', required: true },
+        { id: 'heroCtaLink', type: 'text', label: 'CTA Link', required: false },
+        { id: 'heroImage', type: 'image', label: 'Hero Image', required: false },
+        { id: 'valueProps', type: 'array', label: 'Value Propositions', required: false },
+        { id: 'features', type: 'array', label: 'Key Features', required: false },
+        { id: 'testimonials', type: 'array', label: 'Testimonials', required: false },
+        { id: 'ctaHeadline', type: 'text', label: 'Footer CTA Headline', required: false },
+        { id: 'ctaText', type: 'text', label: 'Footer CTA Text', required: false },
+        { id: 'ctaLink', type: 'text', label: 'Footer CTA Link', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'about', type: 'about', label: 'About Page', fields: [
+        { id: 'headline', type: 'text', label: 'Headline', required: true },
+        { id: 'story', type: 'textarea', label: 'Our Story', required: false },
+        { id: 'mission', type: 'textarea', label: 'Mission', required: false },
+        { id: 'vision', type: 'textarea', label: 'Vision', required: false },
+        { id: 'values', type: 'array', label: 'Values', required: false },
+        { id: 'team', type: 'array', label: 'Team Members', required: false },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'services', type: 'services', label: 'Services Page', fields: [
+        { id: 'services', type: 'array', label: 'Services', required: true },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'portfolio', type: 'portfolio', label: 'Portfolio/Projects', fields: [
+        { id: 'projects', type: 'array', label: 'Projects', required: true },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'blog', type: 'blog', label: 'Blog/News', fields: [
+        { id: 'posts', type: 'array', label: 'Posts', required: true },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'contact', type: 'contact', label: 'Contact Page', fields: [
+        { id: 'headline', type: 'text', label: 'Headline', required: true },
+        { id: 'description', type: 'textarea', label: 'Description', required: false },
+        { id: 'address', type: 'textarea', label: 'Address', required: false },
+        { id: 'phone', type: 'text', label: 'Phone', required: false },
+        { id: 'email', type: 'text', label: 'Email', required: true },
+        { id: 'formFields', type: 'array', label: 'Form Fields', required: false },
+        { id: 'mapEmbed', type: 'text', label: 'Google Maps Embed URL', required: false },
+        { id: 'socialLinks', type: 'array', label: 'Social Links', required: false },
+      ], isRequired: true, isRepeatable: false },
+    ],
+    fonts: [
+      { family: 'Inter', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Poppins', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'DM Sans', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+      { family: 'Space Grotesk', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+    ],
+    exportFormats: [ExportFormat.HTML, ExportFormat.PDF, ExportFormat.PNG, ExportFormat.JPG, ExportFormat.SVG],
+    maxPages: 10,
+    allowCustomSize: true,
+  },
+};

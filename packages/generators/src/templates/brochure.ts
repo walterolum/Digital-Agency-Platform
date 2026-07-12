@@ -1,0 +1,70 @@
+import { IGeneratorDefinition, GeneratorCategory, GeneratorStatus, ExportFormat } from '@digital-agency/shared';
+
+export const BrochureTemplate: IGeneratorDefinition = {
+  id: 'gen-brochure',
+  key: 'brochure',
+  name: 'Brochure',
+  description: 'Design professional tri-fold or bi-fold brochures for marketing and business',
+  category: GeneratorCategory.MARKETING,
+  icon: 'file-text',
+  thumbnailUrl: '/thumbnails/brochure.png',
+  status: GeneratorStatus.ACTIVE,
+  version: '1.0.0',
+  order: 13,
+  isPremium: true,
+  config: {
+    canvasWidth: 1100,
+    canvasHeight: 850,
+    backgroundColor: '#ffffff',
+    defaultTheme: 'trifold',
+    themes: [
+      { id: 'trifold', name: 'Tri-fold', primaryColor: '#1e3a5f', secondaryColor: '#4a90d9', accentColor: '#c9a84c', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Inter', isDark: false },
+      { id: 'bifold', name: 'Bi-fold', primaryColor: '#3b82f6', secondaryColor: '#64748b', accentColor: '#10b981', backgroundColor: '#ffffff', textColor: '#1e293b', fontFamily: 'Poppins', isDark: false },
+      { id: 'modern', name: 'Modern', primaryColor: '#6c3eb8', secondaryColor: '#ff6b6b', accentColor: '#ffe66d', backgroundColor: '#fef3c7', textColor: '#2d3436', fontFamily: 'DM Sans', isDark: false },
+    ],
+    sections: [
+      { id: 'cover', type: 'cover', label: 'Front Cover', fields: [
+        { id: 'title', type: 'text', label: 'Main Title', required: true },
+        { id: 'subtitle', type: 'text', label: 'Subtitle', required: false },
+        { id: 'logo', type: 'image', label: 'Company Logo', required: false },
+        { id: 'coverImage', type: 'image', label: 'Cover Image', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'insideLeft', type: 'inside', label: 'Inside Left Panel', fields: [
+        { id: 'heading', type: 'text', label: 'Section Heading', required: true },
+        { id: 'content', type: 'textarea', label: 'Content', required: true },
+        { id: 'image', type: 'image', label: 'Supporting Image', required: false },
+        { id: 'bulletPoints', type: 'array', label: 'Key Points', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'insideCenter', type: 'inside', label: 'Inside Center Panel', fields: [
+        { id: 'heading', type: 'text', label: 'Section Heading', required: true },
+        { id: 'content', type: 'textarea', label: 'Main Content', required: true },
+        { id: 'features', type: 'array', label: 'Features/Benefits', required: false },
+        { id: 'testimonial', type: 'textarea', label: 'Testimonial', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'insideRight', type: 'inside', label: 'Inside Right Panel', fields: [
+        { id: 'heading', type: 'text', label: 'Section Heading', required: true },
+        { id: 'content', type: 'textarea', label: 'Content', required: true },
+        { id: 'contactInfo', type: 'textarea', label: 'Contact Information', required: false },
+        { id: 'map', type: 'image', label: 'Map Image', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'back', type: 'back', label: 'Back Cover', fields: [
+        { id: 'companyName', type: 'text', label: 'Company Name', required: true },
+        { id: 'address', type: 'textarea', label: 'Address', required: false },
+        { id: 'phone', type: 'text', label: 'Phone', required: false },
+        { id: 'email', type: 'text', label: 'Email', required: false },
+        { id: 'website', type: 'text', label: 'Website', required: false },
+        { id: 'socialMedia', type: 'array', label: 'Social Media', required: false },
+        { id: 'qrCode', type: 'image', label: 'QR Code', required: false },
+      ], isRequired: true, isRepeatable: false },
+    ],
+    fonts: [
+      { family: 'Inter', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Poppins', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Playfair Display', variants: ['regular', 'semi-bold', 'bold'], category: 'serif' },
+      { family: 'Merriweather', variants: ['regular', 'bold'], category: 'serif' },
+    ],
+    exportFormats: [ExportFormat.PDF, ExportFormat.PNG, ExportFormat.JPG, ExportFormat.SVG, ExportFormat.DOCX],
+    maxPages: 6,
+    allowCustomSize: false,
+  },
+};

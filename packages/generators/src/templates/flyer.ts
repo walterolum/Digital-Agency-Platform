@@ -1,0 +1,76 @@
+import { IGeneratorDefinition, GeneratorCategory, GeneratorStatus, ExportFormat } from '@digital-agency/shared';
+
+export const FlyerTemplate: IGeneratorDefinition = {
+  id: 'gen-flyer',
+  key: 'flyer',
+  name: 'Flyer',
+  description: 'Create eye-catching flyers for events, promotions, and announcements',
+  category: GeneratorCategory.MARKETING,
+  icon: 'file-text',
+  thumbnailUrl: '/thumbnails/flyer.png',
+  status: GeneratorStatus.ACTIVE,
+  version: '1.0.0',
+  order: 10,
+  isPremium: true,
+  config: {
+    canvasWidth: 800,
+    canvasHeight: 1100,
+    backgroundColor: '#ffffff',
+    defaultTheme: 'vibrant',
+    themes: [
+      { id: 'vibrant', name: 'Vibrant', primaryColor: '#FF3366', secondaryColor: '#FF9933', accentColor: '#33CC99', backgroundColor: '#ffffff', textColor: '#1E1E1E', fontFamily: 'Poppins', isDark: false },
+      { id: 'corporate', name: 'Corporate', primaryColor: '#1B3A5C', secondaryColor: '#4A90D9', accentColor: '#F5F7FA', backgroundColor: '#ffffff', textColor: '#333333', fontFamily: 'Inter', isDark: false },
+      { id: 'creative', name: 'Creative', primaryColor: '#6C3EB8', secondaryColor: '#FF6B6B', accentColor: '#FFE66D', backgroundColor: '#FEF3C7', textColor: '#2D3436', fontFamily: 'DM Sans', isDark: false },
+      { id: 'minimal', name: 'Minimal', primaryColor: '#1E1E1E', secondaryColor: '#6B7280', accentColor: '#F3F4F6', backgroundColor: '#ffffff', textColor: '#111827', fontFamily: 'Inter', isDark: false },
+    ],
+    sections: [
+      { id: 'headline', type: 'headline', label: 'Headline', fields: [
+        { id: 'mainHeadline', type: 'text', label: 'Main Headline', required: true },
+        { id: 'subHeadline', type: 'text', label: 'Sub-headline', required: false },
+        { id: 'tagline', type: 'text', label: 'Tagline', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'image', type: 'image', label: 'Main Image', fields: [
+        { id: 'mainImage', type: 'image', label: 'Background Image', required: false },
+        { id: 'imagePosition', type: 'select', label: 'Image Position', required: false, options: [
+          { label: 'Full Background', value: 'full' },
+          { label: 'Top Section', value: 'top' },
+          { label: 'Center', value: 'center' },
+          { label: 'Left', value: 'left' },
+          { label: 'Right', value: 'right' },
+        ] },
+        { id: 'overlay', type: 'color', label: 'Overlay Color', required: false },
+        { id: 'overlayOpacity', type: 'number', label: 'Overlay Opacity (%)', required: false, defaultValue: 50 },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'body', type: 'body', label: 'Body Content', fields: [
+        { id: 'description', type: 'textarea', label: 'Description', required: true },
+        { id: 'features', type: 'array', label: 'Key Features/Benefits', required: false },
+        { id: 'callToAction', type: 'text', label: 'Call to Action', required: true },
+        { id: 'ctaLink', type: 'text', label: 'CTA Link/Contact Info', required: false },
+      ], isRequired: true, isRepeatable: false },
+      { id: 'details', type: 'details', label: 'Event Details', fields: [
+        { id: 'date', type: 'date', label: 'Date', required: false },
+        { id: 'time', type: 'text', label: 'Time', required: false },
+        { id: 'venue', type: 'text', label: 'Venue/Location', required: false },
+        { id: 'address', type: 'textarea', label: 'Address', required: false },
+        { id: 'price', type: 'text', label: 'Price', required: false },
+        { id: 'rsvp', type: 'text', label: 'RSVP/Contact', required: false },
+      ], isRequired: false, isRepeatable: false },
+      { id: 'footer', type: 'footer', label: 'Footer', fields: [
+        { id: 'companyName', type: 'text', label: 'Company/Organizer', required: true },
+        { id: 'contactInfo', type: 'textarea', label: 'Contact Information', required: true },
+        { id: 'socialMedia', type: 'array', label: 'Social Media', required: false },
+        { id: 'disclaimer', type: 'textarea', label: 'Disclaimer', required: false },
+      ], isRequired: true, isRepeatable: false },
+    ],
+    fonts: [
+      { family: 'Poppins', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Inter', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'Montserrat', variants: ['regular', 'medium', 'semi-bold', 'bold'], category: 'sans-serif' },
+      { family: 'DM Sans', variants: ['regular', 'medium', 'bold'], category: 'sans-serif' },
+      { family: 'Playfair Display', variants: ['regular', 'semi-bold', 'bold'], category: 'serif' },
+    ],
+    exportFormats: [ExportFormat.PDF, ExportFormat.PNG, ExportFormat.JPG, ExportFormat.SVG],
+    maxPages: 2,
+    allowCustomSize: true,
+  },
+};
