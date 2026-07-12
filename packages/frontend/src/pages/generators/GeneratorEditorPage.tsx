@@ -431,25 +431,33 @@ export function GeneratorEditorPage() {
               }}
             >
               {(!designState?.elements || designState.elements.length === 0) && (
-                <div className="absolute inset-0 flex items-center justify-center text-surface-300 pointer-events-none">
-                  <div className="text-center">
-                    <MessageSquare size={40} className="mx-auto mb-2 opacity-40" />
-                    <p className="text-sm">Loading professional template...</p>
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="text-center animate-pulse">
+                    <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-lg shadow-primary-500/20">
+                      <Sparkles size={28} className="text-white" />
+                    </div>
+                    <p className="text-sm font-medium text-surface-400">Generating your professional template...</p>
+                    <p className="text-xs text-surface-300 mt-1">Loading premium design with colors, fonts, and layout</p>
                   </div>
                 </div>
               )}
               {designState?.elements?.map(el => {
                 if (!el.visible) return null;
                 const isSel = isElSelected(el.id);
+                const elBoxShadow = isSel
+                  ? '0 0 0 2px #fff, 0 0 0 4px var(--color-primary-500, #3b82f6), 0 8px 25px rgba(0,0,0,0.12)'
+                  : '0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)';
                 return (
                   <div key={el.id}
                     onMouseDown={e => handleCanvasMouseDown(e, el.id)}
-                    className={`absolute ${el.locked ? 'cursor-default' : 'cursor-move'} ${isSel ? 'ring-2 ring-primary-500 ring-offset-1' : 'hover:ring-1 hover:ring-primary-300'}`}
+                    className={`absolute ${el.locked ? 'cursor-default' : 'cursor-move'} ${isSel ? 'z-40' : 'hover:z-30'}`}
                     style={{
                       left: el.x * (zoom / 100), top: el.y * (zoom / 100),
                       width: el.width * (zoom / 100), height: el.height * (zoom / 100),
                       transform: `rotate(${el.rotation}deg)`, opacity: el.opacity,
                       zIndex: el.zIndex, transition: dragging?.id === el.id ? 'none' : undefined,
+                      boxShadow: elBoxShadow,
+                      borderRadius: el.type === 'shape' ? `${(Number(el.content?.borderRadius) || 0) * (zoom / 100)}px` : '2px',
                     }}
                   >
                     {el.type === 'text' && (
@@ -462,16 +470,28 @@ export function GeneratorEditorPage() {
                         textTransform: el.style?.textTransform as any,
                         letterSpacing: el.style?.letterSpacing as any,
                         whiteSpace: (el.style?.whiteSpace as any) || 'pre-wrap',
+                        WebkitFontSmoothing: 'antialiased',
+                        MozOsxFontSmoothing: 'grayscale',
+                        textRendering: 'optimizeLegibility',
                       }}>{String(el.content?.text || '')}</div>
                     )}
                     {el.type === 'image' && typeof el.content?.src === 'string' && (
                       <img src={el.content.src} alt="" className="w-full h-full object-cover" draggable={false} />
                     )}
                     {el.type === 'shape' && (
-                      <div className="w-full h-full" style={{ backgroundColor: String(el.content?.fillColor || designState?.colors?.primary || '#ccc'), borderRadius: `${el.content?.borderRadius || 0}px` }} />
+                      <div className="w-full h-full" style={{
+                        backgroundColor: String(el.content?.fillColor || designState?.colors?.primary || '#ccc'),
+                        borderRadius: `${el.content?.borderRadius || 0}px`,
+                        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 12px ${String(el.content?.fillColor || designState?.colors?.primary || '#ccc')}40`,
+                      }} />
                     )}
                     {isSel && !el.locked && (
-                      <div className="absolute bottom-0 right-0 w-3 h-3 bg-primary-500 rounded-tl cursor-se-resize border border-white" />
+                      <>
+                        <div className="absolute -top-1 -left-1 w-2.5 h-2.5 bg-primary-500 rounded-full border-2 border-white shadow-md cursor-nw-resize" />
+                        <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-primary-500 rounded-full border-2 border-white shadow-md cursor-ne-resize" />
+                        <div className="absolute -bottom-1 -left-1 w-2.5 h-2.5 bg-primary-500 rounded-full border-2 border-white shadow-md cursor-sw-resize" />
+                        <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-primary-500 rounded-full border-2 border-white shadow-md cursor-se-resize" />
+                      </>
                     )}
                   </div>
                 );
