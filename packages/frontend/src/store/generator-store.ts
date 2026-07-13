@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-interface DesignElement {
+export interface DesignElement {
   id: string;
   type: string;
   x: number;
@@ -16,7 +16,7 @@ interface DesignElement {
   visible: boolean;
 }
 
-interface DesignState {
+export interface DesignState {
   generatorKey: string;
   themeId: string;
   colors: {

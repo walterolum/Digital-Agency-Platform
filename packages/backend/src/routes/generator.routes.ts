@@ -83,7 +83,7 @@ generatorRouter.post('/:key/export', authenticate as any, async (req: Request, r
       });
     }
 
-    const supportedFormats = ['svg', 'png', 'jpg', 'pdf'];
+    const supportedFormats = ['svg', 'png', 'jpg', 'pdf', 'docx'];
     if (!supportedFormats.includes(format)) {
       return res.status(400).json({
         success: false,
@@ -98,6 +98,7 @@ generatorRouter.post('/:key/export', authenticate as any, async (req: Request, r
       png: 'image/png',
       jpg: 'image/jpeg',
       pdf: 'application/pdf',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     };
 
     res.set({

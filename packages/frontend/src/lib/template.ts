@@ -743,6 +743,40 @@ export interface DesignState {
   metadata: { width: number; height: number; orientation: 'landscape' | 'portrait' };
 }
 
+export function renderTemplateToHtml(ds: DesignState): string {
+  const w = ds.metadata?.width || 800;
+  const h = ds.metadata?.height || 600;
+  const bg = ds.colors?.background || '#ffffff';
+  const els = ds.elements || [];
+  const elHtml = els.filter(e => e.visible !== false).sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0)).map(el => {
+    const style = [
+      `position:absolute`,
+      `left:${el.x || 0}px`,
+      `top:${el.y || 0}px`,
+      `width:${el.width || 100}px`,
+      `height:${el.height || 50}px`,
+      `opacity:${el.opacity ?? 1}`,
+      `transform:rotate(${el.rotation || 0}deg)`,
+      el.locked ? `` : `cursor:default`,
+    ].filter(Boolean).join(';');
+    if (el.type === 'text') {
+      const s = el.style || {};
+      return `<div style="${style};font-family:${s.fontFamily || ds.fonts?.body || 'Inter'};color:${el.content?.color || ds.colors?.text || '#1e293b'};font-size:${s.fontSize || '13px'};font-weight:${s.fontWeight || '400'};line-height:${s.lineHeight || '1.5'};letter-spacing:${s.letterSpacing || '0'};text-transform:${s.textTransform || 'none'};white-space:${s.whiteSpace || 'pre-wrap'};-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden">${String(el.content?.text || '')}</div>`;
+    }
+    if (el.type === 'image' && el.content?.src) {
+      return `<div style="${style}"><img src="${el.content.src}" style="width:100%;height:100%;object-fit:cover" alt="" /></div>`;
+    }
+    if (el.type === 'shape') {
+      const fill = el.content?.fillColor || ds.colors?.primary || '#ccc';
+      const r = el.content?.borderRadius || 0;
+      return `<div style="${style};background:${fill};border-radius:${r}px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 4px 12px ${fill}40"></div>`;
+    }
+    return '';
+  }).join('\n');
+
+  return `<!DOCTYPE html><html style="margin:0;padding:0"><head><style>*{margin:0;padding:0;box-sizing:border-box}body{width:${w}px;height:${h}px;overflow:hidden;background:${bg};-webkit-font-smoothing:antialiased}</style></head><body>${elHtml}</body></html>`;
+}
+
 export function buildTemplateDesign(
   gen: any,
   data: Record<string, any>,
