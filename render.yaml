@@ -1,0 +1,100 @@
+databases:
+  - name: digital-agency-db
+    databaseName: digital_agency
+    databaseUser: agency_user
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: digital-agency-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: .
+    buildCommand: npm install && npm run build -w packages/shared && npm run build -w packages/generators && npm run build -w packages/backend
+    startCommand: cd packages/backend && npx prisma db push --skip-generate --accept-data-loss && node dist/index.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: digital-agency-db
+          property: connectionString
+      - key: DB_HOST
+        fromDatabase:
+          name: digital-agency-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: digital-agency-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: digital-agency-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: digital-agency-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: digital-agency-db
+          property: password
+      - key: REDIS_URL
+        value: ""
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: "15m"
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: "7d"
+      - key: JWT_ISSUER
+        value: "digital-agency-platform"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: RATE_LIMIT_WINDOW_MS
+        value: "900000"
+      - key: RATE_LIMIT_MAX
+        value: "100"
+      - key: FRONTEND_URL
+        value: "https://digital-agency-platform.vercel.app"
+      - key: BACKEND_URL
+        value: "https://digital-agency-api.onrender.com"
+      - key: API_VERSION
+        value: "v1"
+      - key: ENABLE_AI
+        value: "false"
+      - key: ENABLE_PAYMENTS
+        value: "false"
+      - key: ENABLE_AFFILIATE
+        value: "false"
+      - key: ENABLE_MFA
+        value: "false"
+      - key: STORAGE_PROVIDER
+        value: "local"
+      - key: STORAGE_PATH
+        value: "./uploads"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
