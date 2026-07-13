@@ -16,7 +16,7 @@ const CANVAS: Record<string, { w: number; h: number }> = {
   'landing-page': { w: 1440, h: 900 },
 };
 
-type TemplateStyle = 'corporate' | 'minimalist' | 'creative' | 'luxury' | 'modern' | 'vintage' | 'elegant' | 'dark' | 'neon' | 'magazine';
+type TemplateStyle = 'corporate' | 'minimalist' | 'creative' | 'luxury' | 'modern' | 'vintage' | 'elegant' | 'dark' | 'neon' | 'magazine' | 'premium-resume';
 
 interface StyleProfile {
   id: TemplateStyle; name: string; description: string;
@@ -98,6 +98,13 @@ const STYLES: Record<TemplateStyle, StyleProfile> = {
     accentHeight: 8, dividerW: 120, radius: 2, letterSpacing: '0.01em', headingWeight: '900',
     decoColor: '#e94560', decoOpacity: 0.07, patternType: 'lines', isDark: false,
   },
+  'premium-resume': {
+    id: 'premium-resume', name: 'Premium Resume', description: 'Charcoal sidebar, gold accents, editorial two-column layout',
+    primary: '#1a1a2e', secondary: '#475569', accent: '#e8b84b', background: '#ffffff', text: '#1e293b',
+    headingFont: 'Inter', bodyFont: 'Inter',
+    accentHeight: 2, dividerW: 40, radius: 0, letterSpacing: '0', headingWeight: '700',
+    decoColor: '#e8b84b', decoOpacity: 1, patternType: 'none', isDark: false,
+  },
 };
 
 const PERSONAS = [
@@ -130,7 +137,7 @@ const CONTENT: Record<string, (p: typeof PERSONAS[0], i: number) => GenContent> 
   }),
   'cv-resume': (p) => ({
     heading: `${p.first} ${p.last}`, subtitle: p.title,
-    lines: ['PROFESSIONAL SUMMARY', 'Accomplished executive with 15+ years driving growth and operational excellence across Fortune 500 companies. Proven track record in strategic planning, team building, and revenue expansion.', 'CORE COMPETENCIES', 'Strategic Planning / Team Leadership / P&L Management / Business Development / Operations', 'EXPERIENCE', `${p.company} / ${p.title}\n2018-Present / Led organization through 3x revenue growth\nDrove market expansion into 12 new regions`, 'EDUCATION', 'MBA / Harvard Business School\nB.A. Economics / Princeton University'],
+    lines: [p.tagline, p.address, p.company],
   }),
   resume: (p) => ({
     heading: `${p.first} ${p.last}`, subtitle: p.title,
@@ -246,225 +253,443 @@ const CONTENT: Record<string, (p: typeof PERSONAS[0], i: number) => GenContent> 
 
 /* -- Premium Design State Builder - polished finished templates -- */
 
-type LayoutMode = 'landscape' | 'portrait-hero' | 'square-center' | 'wide-header' | 'tall-compact';
+/* -- Premium A4 Resume Builder: dark sidebar, gold accents, timeline, progress bars -- */
+function buildResumeDesignState(key: string, variation: number = 0) {
+  const W = 800, H = 1100;
+  const SB_W = 230;
+  const MX = SB_W + 25;
+  const MW = W - MX - 25;
+  const p = PERSONAS[variation % PERSONAS.length];
+  const dark = '#1a1a2e';
+  const gold = '#e8b84b';
+  const light = '#f8f9fa';
+  const muted = '#94a3b8';
+  const gray = '#475569';
+  const darkText = '#1e293b';
+  const border = '#e2e8f0';
 
-function getLayoutMode(w: number, h: number): LayoutMode {
-  const ratio = w / h;
-  if (ratio > 1.6) return 'wide-header';
-  if (ratio > 1.15) return 'landscape';
-  if (ratio > 0.85) return 'square-center';
-  if (h > w * 1.8) return 'tall-compact';
-  return 'portrait-hero';
-}
-
-function buildDesignState(key: string, s: StyleProfile, content: GenContent, variation: number = 0) {
-  const dims = CANVAS[key] || { w: 800, h: 600 };
-  const { w, h } = dims;
-  const pad = Math.round(w * 0.06);
-  const layout = getLayoutMode(w, h);
   const els: any[] = [];
   let z = 1;
-
-  const headingColor = s.isDark ? '#ffffff' : s.text;
-
-  const addShape = (id: any, x: any, y: any, ww: any, hh: any, fill: any, op = 1, r = 0, rot = 0, lock = false) => {
-    els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: rot, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: lock, visible: true });
+  const addShape = (id: string, x: number, y: number, w: number, h: number, fill: string, op = 1, r = 0) => {
+    els.push({ id, type: 'shape', x, y, width: w, height: h, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true });
   };
-  const addText = (id: any, x: any, y: any, ww: any, hh: any, text: any, color: any, font: any, size: any, weight: any, ls = '0', lh = '1.3', tt = 'none') => {
-    els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt }, content: { text, color }, locked: false, visible: true });
+  const addText = (id: string, x: number, y: number, w: number, h: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => {
+    els.push({ id, type: 'text', x, y, width: w, height: h, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true });
   };
 
-  addShape('el-bg', 0, 0, w, h, s.background, 1, 0, 0, true);
+  addShape('el-bg', 0, 0, W, H, '#ffffff');
+  addShape('el-sb-bg', 0, 0, SB_W, H, dark);
 
-  const bs = Math.round(h * 0.022);
-  const h1 = Math.round(h * 0.06);
-  const h2 = Math.round(h * 0.035);
-  const h3 = Math.round(h * 0.026);
-  let yPos: any;
+  addShape('el-sb-accent-1', 0, 0, 130, 100, gold);
+  addShape('el-sb-accent-2', 8, 10, 120, 80, '#c9a84c', 0.35);
 
-  if (layout === 'landscape') {
-    const panelW = Math.round(w * 0.32);
-    addShape('el-panel', 0, 0, panelW, h, s.primary, 1, 0);
-    addShape('el-panel-accent', panelW - 4, 0, 4, h, s.accent, 0.8, 0);
+  addShape('el-pic', Math.round((SB_W - 80) / 2), 120, 80, 80, '#3b82f6', 1, 40);
+  addText('el-pic-initials', Math.round((SB_W - 80) / 2), 133, 80, 55, p.first.charAt(0) + p.last.charAt(0), '#ffffff', 'Inter', 22, '700');
 
-    const badgeSize = Math.round(Math.min(w, h) * 0.06);
-    const badgeLabel = ['PREMIUM', 'NEW', 'PRO'][variation % 3];
-    addShape('el-badge', Math.round(panelW * 0.13), Math.round(h * 0.06), badgeSize, badgeSize, s.accent, 1, 9999);
-    addText('el-badge-text', Math.round(panelW * 0.13), Math.round(h * 0.06), badgeSize, badgeSize, badgeLabel, '#ffffff', s.bodyFont, Math.round(badgeSize * 0.28), '700', '0', '1');
+  addShape('el-sb-line-1', 20, 230, 35, 2, gold);
+  addText('el-sb-contact-t', 20, 238, 190, 18, 'CONTACT', '#ffffff', 'Inter', 10, '700', '0.12em', '1', 'uppercase');
 
-    addText('el-panel-heading', Math.round(panelW * 0.13), Math.round(h * 0.18), Math.round(panelW * 0.74), Math.round(h1 * 1.3), content.heading, '#ffffff', s.headingFont, h1, s.headingWeight, s.letterSpacing);
+  const contactData = [
+    '✉ ' + p.first.toLowerCase() + '.' + p.last.toLowerCase() + '@email.com',
+    '📞 +1 (212) 555-0100',
+    '📍 New York, USA',
+    '🌐 ' + p.company.toLowerCase().replace(/[^a-z0-9]/g, '') + '.com',
+    '🔗 linkedin.com/in/' + p.first.toLowerCase() + p.last.toLowerCase(),
+  ];
+  let cy = 266;
+  contactData.forEach((c, i) => { addText('el-contact-' + i, 20, cy, 190, 14, c, '#e2e8f0', 'Inter', 9, '400'); cy += 22; });
 
-    addShape('el-panel-divider', Math.round(panelW * 0.13), Math.round(h * 0.18 + h1 * 1.6), Math.round(panelW * 0.4), 3, s.accent, 0.8, 1);
+  addShape('el-sb-line-2', 20, 385, 35, 2, gold);
+  addText('el-sb-edu-t', 20, 393, 190, 18, 'EDUCATION', '#ffffff', 'Inter', 10, '700', '0.12em', '1', 'uppercase');
 
-    if (content.subtitle) {
-      addText('el-panel-subtitle', Math.round(panelW * 0.13), Math.round(h * 0.36), Math.round(panelW * 0.74), Math.round(h3 * 1.3), content.subtitle, 'rgba(255,255,255,0.8)', s.bodyFont, h3, '400', '0.02em');
-    }
+  const eduData = [
+    { d: 'MBA, Business Administration', s: 'Harvard Business School', y: '2018' },
+    { d: 'BFA, Graphic Design', s: 'Rhode Island School of Design', y: '2014' },
+    { d: 'Cert, UX Design', s: 'Interaction Design Foundation', y: '2016' },
+  ];
+  let ey = 420;
+  eduData.forEach((e, i) => {
+    addText('el-edu-' + i + '-d', 20, ey, 190, 14, e.d, '#ffffff', 'Inter', 9.5, '600');
+    addText('el-edu-' + i + '-s', 20, ey + 14, 190, 13, e.s, muted, 'Inter', 8.5, '400');
+    addText('el-edu-' + i + '-y', 20, ey + 27, 190, 13, e.y, gold, 'Inter', 8.5, '600');
+    ey += 52;
+    if (i < eduData.length - 1) addShape('el-edu-div-' + i, 20, ey - 6, 170, 0.5, muted, 0.3);
+  });
 
-    addShape('el-panel-bottom', 0, h - Math.round(h * 0.06), panelW, Math.round(h * 0.06), s.accent, 1, 0);
+  addShape('el-sb-line-3', 20, 545, 35, 2, gold);
+  addText('el-sb-ref-t', 20, 553, 190, 18, 'REFERENCES', '#ffffff', 'Inter', 10, '700', '0.12em', '1', 'uppercase');
 
-    const bodyX = panelW + pad;
-    const bodyW = w - bodyX - pad;
+  const refs = [
+    { n: 'Sarah Johnson', r: 'CEO, Creative Agency Inc.', p: '+1 (212) 555-0199' },
+    { n: 'Michael Chen', r: 'VP Design, TechCorp', p: '+1 (212) 555-0188' },
+  ];
+  let ry = 580;
+  refs.forEach((r, i) => {
+    addText('el-ref-' + i + '-n', 20, ry, 190, 13, r.n, '#ffffff', 'Inter', 9.5, '600');
+    addText('el-ref-' + i + '-r', 20, ry + 14, 190, 12, r.r, muted, 'Inter', 8.5, '400');
+    addText('el-ref-' + i + '-p', 20, ry + 26, 190, 12, r.p, '#e2e8f0', 'Inter', 8.5, '400');
+    ry += 50;
+  });
 
-    const mainHead = content.lines[0] || '';
-    const mainDetail = content.lines.slice(1);
-    addText('el-main-heading', bodyX, Math.round(h * 0.08), bodyW, Math.round(h2 * 1.3), mainHead, headingColor, s.headingFont, h2, '700', '0.01em');
-    addShape('el-main-divider', bodyX, Math.round(h * 0.08 + h2 * 1.6), Math.round(bodyW * 0.15), 2, s.accent, 0.6, 1);
+  addShape('el-sb-bottom', 0, H - 6, SB_W, 6, gold);
 
-    yPos = Math.round(h * 0.08 + h2 * 2 + h * 0.03);
-    for (const line of mainDetail) {
-      if (yPos + bs > h - pad) break;
-      const segs = line.split('\n');
-      const lh = segs.length * Math.round(bs * 1.5);
-      if (yPos + lh > h - pad) break;
-      const isUppercase = line === line.toUpperCase() && line.length > 2;
-      addText(`el-body-${z}`, bodyX, yPos, bodyW, lh, line, isUppercase ? s.text : s.secondary, isUppercase ? s.headingFont : s.bodyFont, isUppercase ? Math.round(bs * 1.15) : bs, isUppercase ? '700' : '400', isUppercase ? '0.06em' : '0', '1.5', isUppercase ? 'uppercase' : 'none');
-      yPos += lh + (segs.length > 1 ? 2 : 6);
-      z++;
-    }
-  }
+  addText('el-first-name', MX, 48, 250, 38, p.first.toUpperCase(), dark, 'Inter', 32, '800', '0.02em');
+  addText('el-last-name', MX, 86, 300, 38, p.last.toUpperCase(), gold, 'Inter', 32, '800', '0.02em');
+  addText('el-title', MX, 128, MW, 18, p.title + '  |  ' + p.tagline, gray, 'Inter', 11, '500');
+  addShape('el-divider', MX, 158, 45, 2, gold);
 
-  else if (layout === 'portrait-hero') {
-    addShape('el-hero-bg', 0, 0, w, Math.round(h * 0.28), s.primary, 0.06, 0);
+  addText('el-about-t', MX, 180, MW, 16, 'About Me', dark, 'Inter', 11, '700', '0.08em', '1', 'uppercase');
+  addText('el-about-desc', MX, 202, MW, 60, 'Accomplished creative director with 10+ years driving brand transformation and visual innovation for Fortune 500 companies. Proven track record leading cross-functional design teams, developing comprehensive brand identities, and delivering award-winning digital experiences that drive measurable business growth.', gray, 'Inter', 9.5, '400', '0', '1.6', 'none');
 
-    addText('el-hero-heading', pad, Math.round(h * 0.06), w - pad * 2, Math.round(h1 * 1.3), content.heading, headingColor, s.headingFont, h1, s.headingWeight, s.letterSpacing);
+  addText('el-exp-t', MX, 278, MW, 16, 'Experience', dark, 'Inter', 11, '700', '0.08em', '1', 'uppercase');
 
-    if (content.subtitle) {
-      addText('el-hero-subtitle', pad, Math.round(h * 0.06 + h1 * 1.6), w - pad * 2, Math.round(h3 * 1.3), content.subtitle, s.secondary, s.bodyFont, h3, '400', '0.03em');
-    }
+  const tlX = MX + 3;
+  const tcX = MX + 22;
+  const tW = MW - 22;
+  addShape('el-tl-line', tlX - 1, 305, 2, 280, border);
 
-    const heroDivY = Math.round(h * 0.06 + h1 * 1.6 + (content.subtitle ? h3 * 1.8 : 0));
-    addShape('el-hero-divider', pad, heroDivY, Math.round(w * (s.dividerW / 100)), 3, s.accent, 0.7, 1);
+  const expData = [
+    { c: 'Mitchell & Associates', r: 'Senior Creative Director', p: '2020 — Present', d: 'Led a team of 25 designers across brand, digital, and motion disciplines. Spearheaded rebrand initiative that increased brand awareness by 65%. Drove 40% improvement in client retention through innovative design strategies.' },
+    { c: 'Pixel & Code Agency', r: 'Art Director', p: '2017 — 2020', d: 'Directed visual identity projects for 30+ brands across multiple industries. Established design guidelines resulting in 3 industry awards. Managed a team of 8 designers.' },
+    { c: 'Design Studio NYC', r: 'UI/UX Designer', p: '2015 — 2017', d: 'Designed and shipped 12 major product interfaces. Established comprehensive design system used across all product lines. Increased user engagement by 40%.' },
+  ];
 
-    yPos = heroDivY + Math.round(h * 0.05);
+  let expY = 305;
+  expData.forEach((e, i) => {
+    const dotColor = i === 0 ? gold : border;
+    addShape('el-tl-dot-' + i, tlX - 2, expY + 1, 5, 5, dotColor, 1, 3);
+    addText('el-exp-' + i + '-c', tcX, expY - 2, 180, 15, e.c, dark, 'Inter', 10.5, '700');
+    addText('el-exp-' + i + '-p', tcX + 185, expY - 2, tW - 185, 15, e.p, gold, 'Inter', 9, '600');
+    addText('el-exp-' + i + '-r', tcX, expY + 14, tW, 14, e.r, gray, 'Inter', 9.5, '500');
+    addText('el-exp-' + i + '-d', tcX, expY + 30, tW, 36, e.d, '#64748b', 'Inter', 8.5, '400', '0', '1.5');
+    expY += 85;
+  });
 
-    for (const line of content.lines) {
-      if (yPos + bs > h - pad) break;
-      const segs = line.split('\n');
-      const lh = segs.length * Math.round(bs * 1.5);
-      if (yPos + lh > h - pad) break;
-      const isUppercase = line === line.toUpperCase() && line.length > 2;
-      const isSectionLabel = isUppercase && line.length < 40;
+  addText('el-skills-t', MX, 600, MW, 16, 'Skills', dark, 'Inter', 11, '700', '0.08em', '1', 'uppercase');
 
-      if (isSectionLabel) {
-        addShape(`el-card-${z}`, pad - Math.round(w * 0.015), yPos - 3, w - pad * 2 + Math.round(w * 0.03), lh + 6, s.primary, 1, 4);
-      }
+  const skillData = [
+    { n: 'UI/UX Design', p: 95 }, { n: 'Brand Strategy', p: 90 },
+    { n: 'Design Leadership', p: 85 }, { n: 'Typography', p: 80 },
+    { n: 'Prototyping', p: 88 }, { n: 'Art Direction', p: 92 },
+  ];
 
-      addText(`el-body-${z}`, pad, yPos, w - pad * 2, lh, line, isSectionLabel ? '#ffffff' : s.secondary, isSectionLabel ? s.headingFont : s.bodyFont, isSectionLabel ? Math.round(bs * 1.2) : bs, isSectionLabel ? '700' : '400', isSectionLabel ? '0.06em' : '0', '1.5', isSectionLabel ? 'uppercase' : 'none');
-      yPos += lh + (segs.length > 1 ? 2 : 5);
-      z++;
-      if (isSectionLabel) yPos += Math.round(h * 0.005);
-    }
-
-    addShape('el-bottom-accent', 0, h - Math.round(h * 0.008), w, Math.round(h * 0.008), s.accent, 1, 0);
-
-    const ctaW = Math.round(w * 0.22);
-    const ctaH = Math.round(h * 0.05);
-    addShape('el-cta-bg', Math.round((w - ctaW) / 2), h - Math.round(h * 0.12), ctaW, ctaH, s.accent, 1, Math.round(ctaH * 0.35));
-    addText('el-cta-text', Math.round((w - ctaW) / 2), h - Math.round(h * 0.12), ctaW, ctaH, 'GET STARTED', '#ffffff', s.bodyFont, Math.round(ctaH * 0.35), '700', '0.06em', '1');
-  }
-
-  else if (layout === 'square-center') {
-    const centerX = w / 2;
-    const headingSize = Math.round(h * 0.07);
-
-    addShape('el-center-bg', Math.round(w * 0.08), Math.round(h * 0.08), Math.round(w * 0.84), Math.round(h * 0.84), s.primary, 0.04, 8);
-
-    addText('el-center-heading', pad, Math.round(h * 0.15), w - pad * 2, Math.round(headingSize * 1.3), content.heading, headingColor, s.headingFont, headingSize, s.headingWeight, s.letterSpacing, '1.15');
-
-    if (content.subtitle) {
-      addText('el-center-subtitle', Math.round(w * 0.1), Math.round(h * 0.15 + headingSize * 1.6), Math.round(w * 0.8), Math.round(h3 * 1.4), content.subtitle, s.secondary, s.bodyFont, Math.round(bs * 1.1), '400', '0.03em', '1.4');
-    }
-
-    addShape('el-center-divider', Math.round(centerX - w * 0.1), Math.round(h * 0.42), Math.round(w * 0.2), 2, s.accent, 0.7, 1);
-
-    yPos = Math.round(h * 0.48);
-    const half = Math.ceil(content.lines.length / 2);
-    const contentSlice = content.lines.length > 4 ? content.lines.slice(0, half) : content.lines;
-    for (const line of contentSlice) {
-      if (yPos + bs > h - pad) break;
-      const segs = line.split('\n');
-      const lh = segs.length * Math.round(bs * 1.5);
-      if (yPos + lh > h - pad) break;
-      addText(`el-body-${z}`, Math.round(w * 0.1), yPos, Math.round(w * 0.8), lh, line, s.secondary, s.bodyFont, Math.round(bs * 0.95), '400', '0', '1.5', 'none');
-      yPos += lh + 3;
-      z++;
-    }
-
-    const sqCtaW = Math.round(w * 0.2);
-    const sqCtaH = Math.round(h * 0.045);
-    addShape('el-sq-cta-bg', Math.round((w - sqCtaW) / 2), h - Math.round(h * 0.1), sqCtaW, sqCtaH, s.accent, 1, Math.round(sqCtaH * 0.35));
-    addText('el-sq-cta-text', Math.round((w - sqCtaW) / 2), h - Math.round(h * 0.1), sqCtaW, sqCtaH, 'LEARN MORE', '#ffffff', s.bodyFont, Math.round(sqCtaH * 0.35), '700', '0.06em', '1');
-  }
-
-  else if (layout === 'wide-header') {
-    const headerH = Math.round(h * 0.38);
-    addShape('el-wide-header-bg', 0, 0, w, headerH, s.primary, 1, 0);
-    addShape('el-wide-header-accent', 0, headerH - 4, w, 4, s.accent, 1, 0);
-
-    addText('el-wide-heading', pad, Math.round(h * 0.06), w - pad * 2, Math.round(h1 * 1.3), content.heading, '#ffffff', s.headingFont, Math.round(h1 * 1.2), s.headingWeight, s.letterSpacing);
-
-    if (content.subtitle) {
-      addText('el-wide-subtitle', pad, Math.round(h * 0.06 + h1 * 1.6), Math.round(w * 0.6), Math.round(h3 * 1.3), content.subtitle, 'rgba(255,255,255,0.8)', s.bodyFont, Math.round(h3 * 0.95), '400', '0.02em');
-    }
-
-    addShape('el-wide-content-bg', 0, headerH, w, h - headerH, s.primary, 0.03, 0);
-
-    yPos = headerH + Math.round(h * 0.05);
-    const colW = (w - pad * 3) / 2;
-    let colX = pad;
-    let colIdx = 0;
-    for (const line of content.lines) {
-      if (yPos + bs > h - pad) break;
-      const segs = line.split('\n');
-      const lh = segs.length * Math.round(bs * 1.5);
-      if (yPos + lh > h - pad) break;
-      const isUppercase = line === line.toUpperCase() && line.length > 2;
-      addText(`el-body-${z}`, colX, yPos, colW, lh, line, isUppercase ? s.text : s.secondary, isUppercase ? s.headingFont : s.bodyFont, isUppercase ? Math.round(bs * 1.15) : Math.round(bs * 0.95), isUppercase ? '700' : '400', isUppercase ? '0.06em' : '0', '1.5', isUppercase ? 'uppercase' : 'none');
-      colIdx++;
-      if (colIdx % 2 === 0) { colX = pad; yPos += lh + 6; }
-      else { colX = pad + colW + pad; }
-      z++;
-    }
-
-    addShape('el-wide-footer', 0, h - Math.round(h * 0.008), w, Math.round(h * 0.008), s.accent, 1, 0);
-  }
-
-  else if (layout === 'tall-compact') {
-    addShape('el-tall-accent', 0, 0, Math.round(w * 0.07), h, s.primary, 1, 0);
-
-    const leftPad = Math.round(w * 0.12);
-    const cW = w - leftPad - pad;
-
-    addText('el-tall-heading', leftPad, Math.round(h * 0.08), cW, Math.round(h2 * 1.3), content.heading, headingColor, s.headingFont, h2, s.headingWeight, s.letterSpacing);
-
-    if (content.subtitle) {
-      addText('el-tall-subtitle', leftPad, Math.round(h * 0.08 + h2 * 1.6), cW, Math.round(bs * 1.3), content.subtitle, s.secondary, s.bodyFont, Math.round(bs * 1.05), '400', '0.03em');
-    }
-
-    addShape('el-tall-divider', leftPad, Math.round(h * 0.35), Math.round(cW * 0.3), 2, s.accent, 0.7, 1);
-
-    yPos = Math.round(h * 0.42);
-    for (const line of content.lines) {
-      if (yPos + bs > h - pad) break;
-      const segs = line.split('\n');
-      const lh = segs.length * Math.round(bs * 1.5);
-      if (yPos + lh > h - pad) break;
-      const isUppercase = line === line.toUpperCase() && line.length > 2;
-      addText(`el-body-${z}`, leftPad, yPos, cW, lh, line, isUppercase ? s.text : s.secondary, isUppercase ? s.headingFont : s.bodyFont, isUppercase ? Math.round(bs * 1.1) : Math.round(bs * 0.9), isUppercase ? '700' : '400', isUppercase ? '0.06em' : '0', '1.5', isUppercase ? 'uppercase' : 'none');
-      yPos += lh + 3;
-      z++;
-    }
-  }
+  const skY = 628;
+  const colW = Math.round((MW - 25) / 2);
+  skillData.forEach((sk, i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const sx = MX + col * (colW + 25);
+    const sy = skY + row * 32;
+    addText('el-sk-' + i + '-n', sx, sy, colW, 13, sk.n, dark, 'Inter', 9.5, '600');
+    addText('el-sk-' + i + '-pct', sx + colW - 30, sy, 30, 13, sk.p + '%', gray, 'Inter', 8.5, '500');
+    addShape('el-sk-' + i + '-tr', sx, sy + 15, colW, 3, border, 1, 2);
+    addShape('el-sk-' + i + '-fl', sx, sy + 15, Math.round(colW * sk.p / 100), 3, gold, 1, 2);
+  });
 
   return {
     generatorKey: key,
-    themeId: s.id,
-    colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text },
-    fonts: { heading: s.headingFont, body: s.bodyFont },
+    themeId: 'premium-resume',
+    colors: { primary: dark, secondary: gray, accent: gold, background: '#ffffff', text: darkText },
+    fonts: { heading: 'Inter', body: 'Inter' },
     sections: {},
     elements: els,
-    metadata: { width: w, height: h, orientation: (w >= h ? 'landscape' : 'portrait') as 'landscape' | 'portrait' },
+    metadata: { width: W, height: H, orientation: 'portrait' as const },
   };
+}
+
+/* -- Premium Template Builders for each generator type -- */
+
+interface BuilderCtx { s: StyleProfile; c: GenContent; v: number; p: typeof PERSONAS[0] }
+
+function cardBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 800, h: 600 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.background);
+  addShape('el-side', 0, 0, Math.round(w * 0.35), h, s.primary);
+  addShape('el-side-accent', 0, 0, Math.round(w * 0.35), Math.round(h * 0.12), s.accent, 0.25);
+  addText('el-name', Math.round(w * 0.04), Math.round(h * 0.16), Math.round(w * 0.28), 26, p.first + ' ' + p.last, '#ffffff', s.headingFont, Math.round(h * 0.035), '700', s.letterSpacing);
+  addText('el-title', Math.round(w * 0.04), Math.round(h * 0.25), Math.round(w * 0.28), 18, p.title, s.accent, s.bodyFont, Math.round(h * 0.02), '500');
+  addShape('el-div', Math.round(w * 0.04), Math.round(h * 0.32), Math.round(w * 0.15), 2, s.accent);
+  const sd = ['✉ ' + p.first.toLowerCase() + '@email.com', '📞 +1 (212) 555-0100', '🌐 ' + p.company.toLowerCase().replace(/[^a-z0-9]/g, '') + '.com'];
+  let sy = Math.round(h * 0.38);
+  sd.forEach((t, i) => { addText('el-sd-' + i, Math.round(w * 0.04), sy, Math.round(w * 0.28), 14, t, 'rgba(255,255,255,0.85)', s.bodyFont, Math.round(h * 0.018), '400'); sy += Math.round(h * 0.045); });
+  addText('el-co-name', Math.round(w * 0.38), Math.round(h * 0.1), Math.round(w * 0.55), 30, c.heading, s.primary, s.headingFont, Math.round(h * 0.045), s.headingWeight, s.letterSpacing);
+  addText('el-tagline', Math.round(w * 0.38), Math.round(h * 0.2), Math.round(w * 0.55), 20, c.subtitle, s.secondary, s.bodyFont, Math.round(h * 0.022), '400');
+  addShape('el-div2', Math.round(w * 0.38), Math.round(h * 0.28), Math.round(w * 0.12), 2, s.accent);
+  let by = Math.round(h * 0.34);
+  c.lines.slice(0, 4).forEach((t, i) => {
+    addText('el-body-' + i, Math.round(w * 0.38), by, Math.round(w * 0.55), 16, t, s.text, s.bodyFont, Math.round(h * 0.02), '400');
+    by += Math.round(h * 0.05);
+  });
+  addShape('el-bottom', 0, h - Math.round(h * 0.025), w, Math.round(h * 0.025), s.accent);
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: (w >= h ? 'landscape' : 'portrait') as 'landscape' | 'portrait' } };
+}
+
+function documentBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 800, h: 1100 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  const pX = Math.round(w * 0.07), pW = w - pX * 2;
+  addShape('el-hdr', 0, 0, w, Math.round(h * 0.14), s.primary);
+  addShape('el-hdr-accent', 0, Math.round(h * 0.14) - 4, w, 4, s.accent);
+  addText('el-title', pX, Math.round(h * 0.035), pW, 30, c.heading, '#ffffff', s.headingFont, Math.round(h * 0.04), s.headingWeight, s.letterSpacing);
+  addText('el-sub', pX, Math.round(h * 0.085), pW, 18, c.subtitle, 'rgba(255,255,255,0.85)', s.bodyFont, Math.round(h * 0.022), '400');
+  let yp = Math.round(h * 0.18);
+  c.lines.forEach((t, i) => {
+    if (yp > h - 40) return;
+    const isH = t === t.toUpperCase() && t.length > 2 && t.length < 50;
+    if (isH) { addShape('el-card-' + i, pX - 6, yp - 4, pW + 12, Math.round(h * 0.028) + 8, s.primary, 1, 4); }
+    const fs = isH ? Math.round(h * 0.024) : Math.round(h * 0.019);
+    const fw = isH ? '700' : '400';
+    addText('el-body-' + i, pX, yp, pW, Math.round(h * 0.028) + 6, t, isH ? '#ffffff' : s.text, isH ? s.headingFont : s.bodyFont, fs, fw, isH ? '0.06em' : '0', '1.5', isH ? 'uppercase' : 'none');
+    yp += isH ? Math.round(h * 0.04) : Math.round(h * 0.036);
+  });
+  addShape('el-foot', 0, h - Math.round(h * 0.025), w, Math.round(h * 0.025), s.accent);
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: 'portrait' as 'landscape' | 'portrait' } };
+}
+
+function posterBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 800, h: 1100 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.primary, 0.03);
+  addShape('el-hero', 0, 0, w, Math.round(h * 0.5), s.primary);
+  addShape('el-hero-accent', 0, Math.round(h * 0.5) - 4, w, 4, s.accent);
+  addText('el-heading', Math.round(w * 0.08), Math.round(h * 0.08), Math.round(w * 0.84), Math.round(h * 0.1), c.heading, '#ffffff', s.headingFont, Math.round(h * 0.07), '900', '0.04em', '1.1');
+  addText('el-sub', Math.round(w * 0.08), Math.round(h * 0.2), Math.round(w * 0.84), 24, c.subtitle, s.accent, s.bodyFont, Math.round(h * 0.028), '500');
+  addShape('el-div', Math.round(w * 0.08), Math.round(h * 0.28), Math.round(w * 0.2), 3, s.accent);
+  let yp = Math.round(h * 0.34);
+  c.lines.forEach((t, i) => {
+    if (yp > h - 50) return;
+    addText('el-body-' + i, Math.round(w * 0.08), yp, Math.round(w * 0.84), 18, t, s.text, s.bodyFont, Math.round(h * 0.022), '400', '0', '1.5');
+    yp += Math.round(h * 0.034);
+  });
+  const ctaW = Math.round(w * 0.28), ctaH = Math.round(h * 0.045);
+  addShape('el-cta', Math.round((w - ctaW) / 2), h - Math.round(h * 0.12), ctaW, ctaH, s.accent, 1, Math.round(ctaH * 0.35));
+  addText('el-cta-t', Math.round((w - ctaW) / 2), h - Math.round(h * 0.12), ctaW, ctaH, 'LEARN MORE', '#ffffff', s.bodyFont, Math.round(h * 0.022), '700', '0.06em', '1');
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: (w >= h ? 'landscape' : 'portrait') as 'landscape' | 'portrait' } };
+}
+
+function digitalBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 1440, h: 900 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.background);
+  addShape('el-nav', 0, 0, w, Math.round(h * 0.07), s.primary);
+  addText('el-nav-t', Math.round(w * 0.04), Math.round(h * 0.015), Math.round(w * 0.3), 20, p.company, '#ffffff', s.headingFont, Math.round(h * 0.022), '700');
+  addText('el-nav-links', Math.round(w * 0.5), Math.round(h * 0.02), Math.round(w * 0.46), 18, 'Home  About  Services  Contact', 'rgba(255,255,255,0.8)', s.bodyFont, Math.round(h * 0.018), '400');
+  addShape('el-hero', 0, Math.round(h * 0.07), w, Math.round(h * 0.42), s.primary, 0.05);
+  const hs = Math.round(h * 0.065);
+  addText('el-hero-h', Math.round(w * 0.08), Math.round(h * 0.12), Math.round(w * 0.55), hs + 10, c.heading, s.primary, s.headingFont, hs, s.headingWeight, s.letterSpacing, '1.15');
+  addText('el-hero-sub', Math.round(w * 0.08), Math.round(h * 0.12) + hs + 10, Math.round(w * 0.5), 22, c.subtitle, s.secondary, s.bodyFont, Math.round(h * 0.024), '400');
+  addShape('el-hero-cta', Math.round(w * 0.08), Math.round(h * 0.38), Math.round(w * 0.14), Math.round(h * 0.045), s.accent, 1, Math.round(h * 0.022));
+  addText('el-hero-cta-t', Math.round(w * 0.08), Math.round(h * 0.38), Math.round(w * 0.14), Math.round(h * 0.045), 'Get Started', '#ffffff', s.bodyFont, Math.round(h * 0.02), '700');
+  const colW = Math.round((w - w * 0.16) / 3);
+  const featY = Math.round(h * 0.55);
+  ['Feature One', 'Feature Two', 'Feature Three'].forEach((ft, i) => {
+    const fx = Math.round(w * 0.08) + i * (colW + Math.round(w * 0.025));
+    addShape('el-feat-' + i, fx, featY, colW, 4, s.accent, 1, 2);
+    addText('el-feat-' + i + '-t', fx, featY + 12, colW, 18, ft, s.primary, s.headingFont, Math.round(h * 0.02), '700');
+    addText('el-feat-' + i + '-d', fx, featY + 34, colW, 40, ['Modern responsive design', 'Lightning-fast performance', 'SEO-optimized architecture'][i], s.secondary, s.bodyFont, Math.round(h * 0.018), '400', '0', '1.5');
+  });
+  addShape('el-foot', 0, h - Math.round(h * 0.06), w, Math.round(h * 0.06), s.primary);
+  addText('el-foot-t', Math.round(w * 0.08), h - Math.round(h * 0.02), Math.round(w * 0.84), 16, '© 2026 ' + p.company + '. All rights reserved.', 'rgba(255,255,255,0.7)', s.bodyFont, Math.round(h * 0.016), '400');
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: 'landscape' as 'landscape' | 'portrait' } };
+}
+
+function socialBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 1080, h: 1080 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.primary, 0.04);
+  addShape('el-accent-circle', Math.round(w * 0.7), -Math.round(w * 0.1), Math.round(w * 0.5), Math.round(w * 0.5), s.accent, 0.12, Math.round(w * 0.25));
+  addShape('el-accent-circle2', -Math.round(w * 0.15), Math.round(h * 0.7), Math.round(w * 0.4), Math.round(w * 0.4), s.primary, 0.06, Math.round(w * 0.2));
+  addText('el-heading', Math.round(w * 0.08), Math.round(h * 0.15), Math.round(w * 0.84), Math.round(h * 0.1), c.heading, s.primary, s.headingFont, Math.round(h * 0.07), '800', '0.02em', '1.15');
+  addText('el-sub', Math.round(w * 0.08), Math.round(h * 0.3), Math.round(w * 0.84), Math.round(h * 0.06), c.subtitle, s.secondary, s.bodyFont, Math.round(h * 0.032), '500');
+  addShape('el-div', Math.round(w * 0.08), Math.round(h * 0.4), Math.round(w * 0.15), 3, s.accent);
+  let yp = Math.round(h * 0.46);
+  c.lines.forEach((t, i) => {
+    if (yp > h * 0.8) return;
+    addText('el-body-' + i, Math.round(w * 0.08), yp, Math.round(w * 0.84), 20, t, s.text, s.bodyFont, Math.round(h * 0.024), '400', '0', '1.5');
+    yp += Math.round(h * 0.04);
+  });
+  const isWide = key === 'social-banner';
+  if (isWide) {
+    addText('el-footer', Math.round(w * 0.08), h - Math.round(h * 0.1), Math.round(w * 0.84), 18, '#BrandGrowth #Innovation #Design', s.accent, s.bodyFont, Math.round(h * 0.022), '600');
+  }
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: (w >= h ? 'landscape' : 'portrait') as 'landscape' | 'portrait' } };
+}
+
+function brandBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 800, h: 800 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.background);
+  addShape('el-mark-bg', Math.round(w * 0.15), Math.round(h * 0.08), Math.round(w * 0.7), Math.round(h * 0.5), s.primary, 0.04, Math.round(w * 0.04));
+  const mkSize = Math.min(w, h) * 0.25;
+  addShape('el-mark', Math.round((w - mkSize) / 2), Math.round(h * 0.15), mkSize, mkSize, s.accent, 1, Math.round(mkSize * 0.22));
+  addText('el-mark-t', Math.round((w - mkSize) / 2), Math.round(h * 0.2), mkSize, mkSize, p.company.charAt(0), '#ffffff', s.headingFont, Math.round(mkSize * 0.45), '800');
+  addText('el-co-name', Math.round(w * 0.1), Math.round(h * 0.48), Math.round(w * 0.8), 30, c.heading, s.primary, s.headingFont, Math.round(h * 0.04), s.headingWeight, s.letterSpacing);
+  addText('el-tagline', Math.round(w * 0.1), Math.round(h * 0.54), Math.round(w * 0.8), 22, c.subtitle, s.accent, s.bodyFont, Math.round(h * 0.025), '500');
+  let yp = Math.round(h * 0.64);
+  c.lines.forEach((t, i) => {
+    if (yp > h * 0.9) return;
+    addText('el-info-' + i, Math.round(w * 0.1), yp, Math.round(w * 0.8), 16, t, s.secondary, s.bodyFont, Math.round(h * 0.02), '400');
+    yp += Math.round(h * 0.03);
+  });
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: (w >= h ? 'landscape' : 'portrait') as 'landscape' | 'portrait' } };
+}
+
+function eventBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 800, h: 1000 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.background);
+  addShape('el-hero', 0, 0, w, Math.round(h * 0.35), s.primary);
+  addShape('el-hero-accent', 0, Math.round(h * 0.35) - 3, w, 3, s.accent);
+  addText('el-heading', Math.round(w * 0.08), Math.round(h * 0.06), Math.round(w * 0.84), Math.round(h * 0.06), c.heading, '#ffffff', s.headingFont, Math.round(h * 0.038), s.headingWeight, s.letterSpacing, '1.3');
+  addText('el-sub', Math.round(w * 0.08), Math.round(h * 0.16), Math.round(w * 0.84), 20, c.subtitle, s.accent, s.bodyFont, Math.round(h * 0.024), '500');
+  addShape('el-div', Math.round(w * 0.08), Math.round(h * 0.24), Math.round(w * 0.12), 2, s.accent);
+  let yp = Math.round(h * 0.4);
+  c.lines.forEach((t, i) => {
+    if (yp > h * 0.85) return;
+    addText('el-body-' + i, Math.round(w * 0.08), yp, Math.round(w * 0.84), 18, t, s.text, s.bodyFont, Math.round(h * 0.022), '400', '0', '1.6');
+    yp += Math.round(h * 0.04);
+  });
+  addShape('el-rsvp', Math.round(w * 0.08), h - Math.round(h * 0.1), Math.round(w * 0.3), Math.round(h * 0.04), s.accent, 1, Math.round(h * 0.02));
+  addText('el-rsvp-t', Math.round(w * 0.08), h - Math.round(h * 0.1), Math.round(w * 0.3), Math.round(h * 0.04), 'RSVP NOW', '#ffffff', s.bodyFont, Math.round(h * 0.02), '700', '0.05em', '1');
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: 'portrait' as 'landscape' | 'portrait' } };
+}
+
+function menuBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const dims = CANVAS[key] || { w: 800, h: 1100 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.background);
+  addShape('el-hdr', 0, 0, w, Math.round(h * 0.12), s.primary);
+  addShape('el-hdr-accent', 0, Math.round(h * 0.12) - 3, w, 3, s.accent);
+  addText('el-rest', Math.round(w * 0.05), Math.round(h * 0.025), Math.round(w * 0.9), 26, c.heading, '#ffffff', s.headingFont, Math.round(h * 0.035), '800', '0.06em');
+  addText('el-cuisine', Math.round(w * 0.05), Math.round(h * 0.07), Math.round(w * 0.9), 18, c.subtitle, s.accent, s.bodyFont, Math.round(h * 0.02), '500');
+  const colW2 = Math.round((w - w * 0.1) / 2);
+  let yp = Math.round(h * 0.16);
+  c.lines.forEach((t, i) => {
+    if (yp > h - 40) return;
+    const isCat = t === t.toUpperCase() && t.length < 40 && t.length > 3;
+    if (isCat) {
+      addShape('el-cat-' + i, Math.round(w * 0.05), yp - 3, Math.round(w * 0.9), Math.round(h * 0.028) + 6, s.primary, 1, 3);
+      addText('el-body-' + i, Math.round(w * 0.05), yp, Math.round(w * 0.9), Math.round(h * 0.028), t, '#ffffff', s.headingFont, Math.round(h * 0.022), '700', '0.06em', '1', 'uppercase');
+      yp += Math.round(h * 0.038);
+    } else {
+      const segs = t.split(' - ');
+      addText('el-item-' + i, Math.round(w * 0.05), yp, colW2, Math.round(h * 0.024), segs[0] || t, s.text, s.bodyFont, Math.round(h * 0.02), '600');
+      if (segs[1]) addText('el-price-' + i, Math.round(w * 0.5) + Math.round(w * 0.05), yp, Math.round(w * 0.35), Math.round(h * 0.024), segs[1], s.accent, s.bodyFont, Math.round(h * 0.02), '700');
+      yp += Math.round(h * 0.032);
+    }
+  });
+  addShape('el-foot', 0, h - Math.round(h * 0.025), w, Math.round(h * 0.025), s.accent);
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: 'portrait' as 'landscape' | 'portrait' } };
+}
+
+function presentationBuilder(key: string, ctx: BuilderCtx): any {
+  const { s, c, v, p } = ctx;
+  const w = 1920, h = 1080;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.background);
+  addShape('el-side', 0, 0, Math.round(w * 0.05), h, s.primary);
+  addShape('el-side-accent', 0, 0, Math.round(w * 0.05), Math.round(h * 0.15), s.accent);
+  addText('el-title', Math.round(w * 0.1), Math.round(h * 0.1), Math.round(w * 0.7), Math.round(h * 0.08), c.heading, s.primary, s.headingFont, Math.round(h * 0.06), s.headingWeight, s.letterSpacing, '1.15');
+  addText('el-sub', Math.round(w * 0.1), Math.round(h * 0.2), Math.round(w * 0.7), Math.round(h * 0.04), c.subtitle, s.accent, s.bodyFont, Math.round(h * 0.03), '500');
+  addShape('el-div', Math.round(w * 0.1), Math.round(h * 0.27), Math.round(w * 0.08), 3, s.accent);
+  let yp = Math.round(h * 0.34);
+  c.lines.forEach((t, i) => {
+    if (yp > h * 0.85) return;
+    addText('el-body-' + i, Math.round(w * 0.1), yp, Math.round(w * 0.8), 22, t, s.text, s.bodyFont, Math.round(h * 0.024), '400', '0', '1.6');
+    yp += Math.round(h * 0.045);
+  });
+  const pgW = Math.round(w * 0.06);
+  addShape('el-page', w - pgW - Math.round(w * 0.03), h - Math.round(h * 0.06), pgW, Math.round(h * 0.035), s.primary, 1, 4);
+  addText('el-page-t', w - pgW - Math.round(w * 0.03), h - Math.round(h * 0.06), pgW, Math.round(h * 0.035), '1', '#ffffff', s.bodyFont, Math.round(h * 0.024), '700');
+  addShape('el-foot-bar', 0, h - 4, w, 4, s.accent);
+  return { themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: 'landscape' as 'landscape' | 'portrait' } };
+}
+
+const BUILDER_MAP: Record<string, (key: string, ctx: BuilderCtx) => any> = {
+  'business-card': cardBuilder, 'id-card': cardBuilder, 'email-signature': cardBuilder,
+  'cover-letter': documentBuilder, 'invoice': documentBuilder, 'receipt': documentBuilder,
+  'quotation': documentBuilder, 'certificate': documentBuilder, 'letterhead': documentBuilder,
+  'company-profile': documentBuilder, 'business-proposal': documentBuilder, 'report': documentBuilder,
+  'flyer': posterBuilder, 'poster': posterBuilder, 'banner': posterBuilder, 'brochure': posterBuilder,
+  'social-post': socialBuilder, 'social-banner': socialBuilder,
+  'landing-page': digitalBuilder, 'website': digitalBuilder, 'portfolio': digitalBuilder,
+  'presentation': presentationBuilder,
+  'logo': brandBuilder, 'brand-kit': brandBuilder, 'qr-code': brandBuilder,
+  'menu': menuBuilder, 'event-invitation': eventBuilder,
+};
+
+function buildDesignState(key: string, s: StyleProfile, content: GenContent, variation: number = 0) {
+  if (key === 'cv-resume' || key === 'resume') {
+    return buildResumeDesignState(key, variation);
+  }
+  const p = PERSONAS[variation % PERSONAS.length];
+  const ctx: BuilderCtx = { s, c: content, v: variation, p };
+  const builder = BUILDER_MAP[key];
+  if (builder) {
+    const result = builder(key, ctx);
+    return { generatorKey: key, ...result };
+  }
+  const dims = CANVAS[key] || { w: 800, h: 600 };
+  const { w, h } = dims;
+  const els: any[] = []; let z = 1;
+  const addShape = (id: string, x: number, y: number, ww: number, hh: number, fill: string, op = 1, r = 0) => { els.push({ id, type: 'shape', x, y, width: ww, height: hh, rotation: 0, opacity: op, zIndex: z++, style: {}, content: { fillColor: fill, borderRadius: r }, locked: true, visible: true }); };
+  const addText = (id: string, x: number, y: number, ww: number, hh: number, text: string, color: string, font: string, size: number, weight: string, ls = '0', lh = '1.3', tt = 'none') => { els.push({ id, type: 'text', x, y, width: ww, height: hh, rotation: 0, opacity: 1, zIndex: z++, style: { fontSize: `${size}px`, fontWeight: weight, fontFamily: font, lineHeight: lh, letterSpacing: ls, textTransform: tt, whiteSpace: 'pre-wrap' }, content: { text, color }, locked: true, visible: true }); };
+
+  addShape('el-bg', 0, 0, w, h, s.background);
+  addShape('el-hdr', 0, 0, w, Math.round(h * 0.12), s.primary);
+  addText('el-hdr-t', Math.round(w * 0.05), Math.round(h * 0.025), Math.round(w * 0.9), 24, content.heading || key, '#ffffff', s.headingFont, Math.round(h * 0.04), s.headingWeight, s.letterSpacing);
+  if (content.subtitle) addText('el-hdr-sub', Math.round(w * 0.05), Math.round(h * 0.075), Math.round(w * 0.9), 18, content.subtitle, 'rgba(255,255,255,0.8)', s.bodyFont, Math.round(h * 0.022), '400');
+  let yp = Math.round(h * 0.18);
+  content.lines.forEach((t, i) => {
+    if (yp > h - 30) return;
+    addText('el-body-' + i, Math.round(w * 0.05), yp, Math.round(w * 0.9), Math.round(h * 0.028), t, s.text, s.bodyFont, Math.round(h * 0.022), '400', '0', '1.5');
+    yp += Math.round(h * 0.035);
+  });
+  return { generatorKey: key, themeId: s.id, colors: { primary: s.primary, secondary: s.secondary, accent: s.accent, background: s.background, text: s.text }, fonts: { heading: s.headingFont, body: s.bodyFont }, sections: {}, elements: els, metadata: { width: w, height: h, orientation: (w >= h ? 'landscape' : 'portrait') as 'landscape' | 'portrait' } };
 }
 
 /* -- Public API -- */
@@ -495,6 +720,7 @@ const TEMPLATE_META = [
   { name: 'Dark Prestige', desc: 'Deep charcoal, electric blue, premium dark mode' },
   { name: 'Neon Pulse', desc: 'Electric purple, cyan, vibrant event style' },
   { name: 'Premium Magazine', desc: 'Clean editorial, bold headlines, refined sans' },
+  { name: 'Premium Resume', desc: 'Charcoal sidebar, gold accents, editorial two-column layout' },
 ];
 
 export function getTemplates(generatorKey: string): TemplateEntry[] {
